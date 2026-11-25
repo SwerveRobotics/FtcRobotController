@@ -34,10 +34,6 @@ abstract public class BaseOpMode extends LinearOpMode {
         SCORING_TABLE,
         UNKNOWN }
     //motors;
-    protected DcMotorEx launchMotor1;
-    protected DcMotorEx launchMotor2;
-    protected Servo turretServo;
-    protected Servo turretServo2 ;
     protected DcMotorEx intakeMotor;
     protected DcMotorEx transferMotor;
     public double BLUE_GOAL_X = 84;
@@ -207,11 +203,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     public void initializeHardware() {
         //initializeLimelight();
-        launchMotor1 = hardwareMap.get(DcMotorEx.class, "launch1");
-        launchMotor2 = hardwareMap.get(DcMotorEx.class, "launch2");
-        turretServo = hardwareMap.get(Servo.class, "turretServo");
-        turretServo2 = hardwareMap.get(Servo.class, "turretServo2");
-        turret = new Turret(launchMotor1, launchMotor2, turretServo, turretServo2);
+        turret = new Turret(hardwareMap);
         //initialize motors
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intake");
         transferMotor = hardwareMap.get(DcMotorEx.class, "transfer");
@@ -227,33 +219,18 @@ abstract public class BaseOpMode extends LinearOpMode {
 
         //set motors to be energized
         intakeMotor.setMotorEnable();
-        launchMotor1.setMotorEnable();
-        launchMotor2.setMotorEnable();
-
         transferMotor.setMotorEnable();
 
         //Run using encoder
         intakeMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        launchMotor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        launchMotor2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         //transferMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
-        launchMotor1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(KP, KI, KD, KF));
-        launchMotor2.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(KP, KI, KD, KF));
 
         //what happens when stopping
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        launchMotor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        launchMotor2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
         //set direction
         intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         transferMotor.setDirection(DcMotorSimple.Direction.FORWARD);
-        launchMotor1.setDirection(DcMotorSimple.Direction.REVERSE);
-        launchMotor2.setDirection(DcMotorSimple.Direction.FORWARD);
     }
     //remembers what we last sent to the hub so we only resend when a value changes
     public void intakeAndTransfer(boolean on) {
@@ -272,10 +249,10 @@ abstract public class BaseOpMode extends LinearOpMode {
         telemetry.addData("Intake speed", intakeMotor.getVelocity());
         telemetry.addData("Transfer speed", transferMotor.getPower());
         telemetry.addData("Average Turret Speed", turret.avgSpeed() );
-        telemetry.addData("launch Motor 1: ", launchMotor1.getVelocity());
+        telemetry.addData("launch Motor 1: ", turret.getVelocity(1));
 
-        telemetry.addData("launch Motor 2: ", launchMotor2.getVelocity());
-        telemetry.addData("Turret position", turretServo.getPosition());
+        telemetry.addData("launch Motor 2: ", turret.getVelocity(2));
+        telemetry.addData("Turret angle", turret.getAngle());
         telemetry.addData("Gate Position", (gate.getPosition() == GATE_OPEN)?"Open":"Closed");
         //telemetry.addData("Ramp Position",flowerRamp.getPosition() == RAMP_UP ? "Up":"Down");
         //telemetry.addData("Is Hive Scorable", IS_HIVE_SCORABLE());

@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.procedures;
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -34,11 +36,24 @@ public class Turret { //67
     public double KD = 5;
     public double KF = 15;
 
-    public Turret(DcMotorEx launch1, DcMotorEx launch2, Servo servo1, Servo servo2){
-        launchMotor1 = launch1;
-        launchMotor2 = launch2;
-        turretServo = servo1;
-        turretServo2 = servo2;
+    public Turret(HardwareMap hardwareMap){
+        launchMotor1 = hardwareMap.get(DcMotorEx.class, "launch1");
+        launchMotor2 = hardwareMap.get(DcMotorEx.class, "launch2");
+        turretServo = hardwareMap.get(Servo.class, "turretServo");
+        turretServo2 = hardwareMap.get(Servo.class, "turretServo2");
+        launchMotor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        launchMotor2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        launchMotor1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(KP, KI, KD, KF));
+        launchMotor2.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(KP, KI, KD, KF));
+        launchMotor1.setMotorEnable();
+        launchMotor2.setMotorEnable();
+
+        launchMotor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        launchMotor2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        launchMotor1.setDirection(DcMotorSimple.Direction.REVERSE);
+        launchMotor2.setDirection(DcMotorSimple.Direction.FORWARD);
     }
     public void updateTurret(double poseX, double poseY, double headingRad) {
         double dt = turretTimer.seconds();
@@ -121,5 +136,17 @@ public class Turret { //67
         launchMotor1.setVelocity(velocity1);
         launchMotor2.setVelocity(velocity2);
     }
-
+    public double getAngle() {
+        return servoPosToAngle(turretServo.getPosition());
+    }
+    public double getVelocity(int id) {
+        switch (id) {
+            case 1:
+                return launchMotor1.getVelocity();
+            case 2:
+                return launchMotor2.getVelocity();
+            default:
+                return -1;
+        }
+    }
 }
