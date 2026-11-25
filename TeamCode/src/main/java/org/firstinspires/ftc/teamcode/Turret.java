@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.procedures;
+package org.firstinspires.ftc.teamcode;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DcMotor;

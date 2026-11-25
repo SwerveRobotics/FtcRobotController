@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 //import com.google.blocks.ftcrobotcontroller.runtime.HardwareAccess;
 //import com.google.blocks.ftcrobotcontroller.runtime.Limelight3AAccess;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
@@ -16,8 +17,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
-import org.firstinspires.ftc.teamcode.procedures.Turret;
 
 import java.util.List;
 import java.util.Set;
@@ -25,6 +26,7 @@ import java.util.Set;
 
 @Config
 abstract public class BaseOpMode extends LinearOpMode {
+    private static final double[] tagCMOffset = {-16.5, -7, 7, 16.5};
     public enum Alliance {
         RED,
         BLUE
@@ -45,6 +47,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     //protected Servo flowerRamp;
     protected GoBildaPinpointDriver pinpoint;
     protected Limelight3A limelight;
+    protected double limelightAngle = 39.4;
     protected Alliance chosenAlliance;
     protected Follower follower;
 //67
@@ -119,6 +122,78 @@ abstract public class BaseOpMode extends LinearOpMode {
         Position x = tag.getTargetPoseCameraSpace().getPosition();
         return distanceToOrigin(x);
     }
+    protected Position rotateUp(Position p, double angleDegrees) {
+        double angleRadians = Math.toRadians(angleDegrees);
+        double x = p.x;
+        double y = p.y*Math.cos(angleRadians) - p.z * Math.sin(angleRadians);
+        double z = p.y*Math.sin(angleRadians) + p.z * Math.cos(angleRadians);
+        return new Position(p.unit, x, y, z, 67);
+    }
+    protected static Position allegedTagPosition(int id) {
+        double x = 181;
+        double y = 181;
+        double z = 126;
+        byte close;
+        int offset = (id + 2) % 4;
+        if (id < 34) { //red close to origin
+            x += 32.375;
+            y -= 32.375;
+            close = 1;
+
+        } else if (id < 38) { //red far
+            x += 32.375;
+            y += 32.375;
+            close = -1;
+
+        } else if (id < 42) { //blue far
+            x -= 32.375;
+            y += 32.375;
+            close = -1;
+
+        } else { //blue close
+            x -= 32.375;
+            y -= 32.375;
+            close = 1;
+        }
+        x += close * tagCMOffset[offset];
+        return new Position(DistanceUnit.CM, x, y, z, 67);
+    }
+    protected boolean tagHigh(Position p) {
+        return p.y > 120;
+    }
+    protected Position cameraPositionField(LLResultTypes.FiducialResult tag) {
+        Position cameraToTarget = rotateUp(tag.getTargetPoseCameraSpace().getPosition(), -limelightAngle);
+        Position fieldToTarget = allegedTagPosition(tag.getFiducialId());
+        boolean tagHigh = tagHigh(cameraToTarget);
+            telemetry.addData("Tag " + tag.getFiducialId() + " is up", tagHigh);
+        return subtractPositions(fieldToTarget, cameraToTarget, DistanceUnit.CM);
+    }
+    protected Position subtractPositions(Position p1, Position p2, DistanceUnit unit) {
+        p1 = p1.toUnit(unit);
+        p2 = p2.toUnit(unit);
+        double x = p1.x -p2.x;
+        double y = p1.y -p2.y;
+        double z = p1.y -p2.y;
+        return new Position(unit, x, y, z, 67);
+    }
+    protected Position cameraPositionRobot() {
+        double angleRad = Math.toRadians(turret.getAngle()+follower.pose().heading());
+        double x = 14.5 * Math.cos(angleRad);
+        double y = 14.5 * Math.sin(angleRad);
+        double z = 29.6;
+        return new Position(DistanceUnit.CM, x,y,z, 67);
+    }
+    protected Pose getRobotPose(LLResultTypes.FiducialResult tag) {
+        Position robotPosition = subtractPositions(cameraPositionField(tag), cameraPositionRobot(), DistanceUnit.INCH);
+        if (Math.abs(robotPosition.z) < 3) {
+            return new Pose(robotPosition.x, robotPosition.y, follower.pose().heading());
+        } else {
+            telemetry.addLine("Robot Pose is off by 3 inches vertically or more");
+            return follower.pose();
+        }
+    }
+
+
     protected double distanceToPosition(Position x, Position y) {
         return Math.sqrt((x.x-y.x)*(x.x-y.x)+(x.y-y.y)*(x.y-y.y)+(x.z-y.z)*(x.z-y.z));
     }

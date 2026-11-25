@@ -62,7 +62,9 @@ public class CompetitionTeleOp extends BaseOpMode {
         Set<List<Integer>> ignoredTags;
         if (chosenAlliance == Alliance.BLUE) {
             ignoredTags = Set.of(RED_LIST);
+            fieldCentricCorrectionFactor = 0;
         } else if (chosenAlliance == Alliance.RED) {
+            fieldCentricCorrectionFactor = 180;
             ignoredTags = Set.of(BLUE_LIST);
         }
 
