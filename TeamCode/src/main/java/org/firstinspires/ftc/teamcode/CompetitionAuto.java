@@ -73,6 +73,7 @@ public class CompetitionAuto extends BaseOpMode{
                 .add("Wait time:")
                 .add("waitSlider", new MenuSlider(0.0, 30.0))
                 .add()
+                .add("Distance from far wall to park")
                 .add("parkingBias", new MenuSlider(-15, 15))
                 .add()
                 .add("finishButton", new MenuFinishedButton());

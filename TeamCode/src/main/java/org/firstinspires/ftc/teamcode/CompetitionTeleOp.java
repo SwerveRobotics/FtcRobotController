@@ -98,8 +98,6 @@ public class CompetitionTeleOp extends BaseOpMode {
 
             } else {
                 // midpoint = (70.75, 70.75)
-                follower.pose().x();
-                follower.pose().y();
                 double xToOrigin = follower.pose().x() - 70.75;
                 double yToOrigin = follower.pose().y() - 70.75;
                 double angleInRadian = Math.atan2(yToOrigin, xToOrigin);
