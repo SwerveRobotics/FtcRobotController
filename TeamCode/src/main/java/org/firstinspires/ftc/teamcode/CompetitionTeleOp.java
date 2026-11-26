@@ -91,7 +91,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                 double currentHeadingInDegrees = Math.toDegrees(follower.pose().heading());
                 double turretServoPosition = getTurretServoPosition(getRoughAim(follower.pose().x(), follower.pose().y()), currentHeadingInDegrees);
                 turretServo.setPosition(turretServoPosition);
-                turretServo.setPosition(turretServoPosition);
+                turretServo2.setPosition(turretServoPosition);
                 telemetry.addData("Tag TX", tx);
 
             } else {
@@ -104,7 +104,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                 double convertRadiansIntoDegrees = Math.toDegrees(angleInRadian);
                 double turretServoPosition = getTurretServoPosition(getRoughAim(follower.pose().x(), follower.pose().y()), convertRadiansIntoDegrees);
                 turretServo.setPosition(turretServoPosition);
-                turretServo.setPosition(turretServoPosition);
+                turretServo2.setPosition(turretServoPosition);
             }
 
 
