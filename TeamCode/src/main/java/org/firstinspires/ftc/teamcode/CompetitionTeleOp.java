@@ -254,17 +254,17 @@ im != null) {
                 }
             }
             //TURRET HEADING
-            if (Math.abs(gamepad2.right_stick_x) > 0.05) {
-                if(turretRelative < 0) {
-                    turretRelative += 360;
-                }
-                if (turretRelative > 360) {
-                    turretRelative -= 360;
-                }
-                turretRelative += -7*gamepad2.right_stick_x;
-                turret.turnRelative(turretRelative);
-
-            }
+//            if (Math.abs(gamepad2.right_stick_x) > 0.05) {
+//                if(turretRelative < 0) {
+//                    turretRelative += 360;
+//                }
+//                if (turretRelative > 360) {
+//                    turretRelative -= 360;
+//                }
+//                turretRelative += -7*gamepad2.right_stick_x;
+//                turret.turnRelative(turretRelative);
+//
+//            }
             //updateTurret(follower.pose().x(), follower.pose().y(), Math.toRadians(follower.pose().heading()));
             //MOVE ROBOT!!!!!!!!!!!!!
             //read controller inputs
