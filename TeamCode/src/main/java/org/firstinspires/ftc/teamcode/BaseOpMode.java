@@ -206,12 +206,12 @@ abstract public class BaseOpMode extends LinearOpMode {
         return goalAngle;
     }
     public double getTurretServoPosition(double goalAngle, double HeadingDeg){
-        double turretAngleDeg=goalAngle-HeadingDeg+120.048;
+        double turretAngleDeg=goalAngle-HeadingDeg+125.084;
         return toServoPos(turretAngleDeg);
 
     }
     public double toServoPos(double degrees) {
-        return (degrees+120.048)/305.084;
+        return (degrees+125.084)/305.084;
     }
 
     public void initializeHardware() {

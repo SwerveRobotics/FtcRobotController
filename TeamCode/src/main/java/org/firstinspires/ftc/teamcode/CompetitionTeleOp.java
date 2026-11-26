@@ -90,8 +90,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                 double tx = result.getTx();
                 double currentHeadingInDegrees = Math.toDegrees(follower.pose().heading());
                 double turretServoPosition = getTurretServoPosition(getRoughAim(follower.pose().x(), follower.pose().y()), currentHeadingInDegrees);
-                turretServo.setPosition(turretServoPosition);
-                turretServo2.setPosition(turretServoPosition);
+                turret.servoPosition(turretServoPosition);
                 telemetry.addData("Tag TX", tx);
 
             } else {
@@ -103,8 +102,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                 double angleInRadian = Math.atan2(yToOrigin, xToOrigin);
                 double convertRadiansIntoDegrees = Math.toDegrees(angleInRadian);
                 double turretServoPosition = getTurretServoPosition(getRoughAim(follower.pose().x(), follower.pose().y()), convertRadiansIntoDegrees);
-                turretServo.setPosition(turretServoPosition);
-                turretServo2.setPosition(turretServoPosition);
+                turret.servoPosition(turretServoPosition);
             }
 
 
@@ -181,7 +179,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                 fieldCentricCorrectionFactor = -follower.pose().heading();
             }
             if (gamepad1.right_bumper) {
-                follower.setPose(new Pose(8.5, 8.5, follower.pose().heading()));
+                follower.setPose(new Pose(8.5, 8.5, Math.toRadians(90)));
             }
             //PSEUDO AUTO AIM USING ODOMETRY
 
