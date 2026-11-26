@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import java.lang.Math;
@@ -27,6 +28,7 @@ public class CompetitionTeleOp extends BaseOpMode {
     double targetY;
     Pose targetPose;
     boolean fieldCentric = false;
+    boolean sotm = false;
     double forward;
     double lateral;
     double turn;
@@ -35,6 +37,7 @@ public class CompetitionTeleOp extends BaseOpMode {
     private double targetHeading = 0;
     private DrivePowers fcPowers;
     private double turretRelative;
+
 
     //private AutoAim autoAim;
     @Override
@@ -99,9 +102,18 @@ public class CompetitionTeleOp extends BaseOpMode {
                 follower.pose().y();
                 double xToOrigin = follower.pose().x() - 70.75;
                 double yToOrigin = follower.pose().y() - 70.75;
+                double robotx = follower.pose().x();
+                double roboty = follower.pose().y();
                 double angleInRadian = Math.atan2(yToOrigin, xToOrigin);
                 double convertRadiansIntoDegrees = Math.toDegrees(angleInRadian);
-                double turretServoPosition = getTurretServoPosition(getRoughAim(follower.pose().x(), follower.pose().y()), convertRadiansIntoDegrees);
+                Velocity velocity = follower.velocity();
+                double xVelocity = velocity.vx;
+                double yVelocity = velocity.vy;
+                if(sotm) {
+                    robotx += (xVelocity* .45);
+                    roboty += (yVelocity* .45);
+                }
+                double turretServoPosition = getTurretServoPosition(getRoughAim(robotx, roboty), convertRadiansIntoDegrees);
                 turret.servoPosition(turretServoPosition);
             }
 
@@ -110,6 +122,11 @@ public class CompetitionTeleOp extends BaseOpMode {
             //LAUNCH AND INTAKE CONTROLS
 
             //when left stick is pushed up set velocity
+            if (gamepad1.b) {
+                sotm = true;
+            } else {
+                sotm = false;
+            }
             if (gamepad2.left_stick_y > 0.05) {
                 intakeMotor.setPower(INTAKE_SPEED);
                 transferMotor.setPower(0);
