@@ -162,7 +162,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     }
 
     //steps 3 and 4: where the turret should point (servo degrees), NaN if we cant aim yet
-    private double getRoughAim(double poseX, double poseY, double headingRad) {
+    public double getRoughAim(double poseX, double poseY) {
         Set<List<Integer>> ignoredTags;
         if (chosenAlliance == Alliance.BLUE) {
             ignoredTags = Set.of(RED_LIST);
@@ -176,6 +176,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
         //angle from the robot to the goal on the field
         double goalAngle = Math.toDegrees(Math.atan2(goal[1] - poseY, goal[0] - poseX));
+
 //        //make it relative to the robot, then to where the turret shoots at center67
 //        double relative = wrap180(goalAngle - Math.toDegrees(headingRad) - TURRET_STRAIGHT_OFFSET_DEG);
 //        double desired = TURRET_CENTER_DEG + TURRET_DIR * relative;
@@ -203,6 +204,14 @@ abstract public class BaseOpMode extends LinearOpMode {
 //        }
         //return best;
         return goalAngle;
+    }
+    public double getTurretServoPosition(double goalAngle, double HeadingDeg){
+        double turretAngleDeg=goalAngle-HeadingDeg+120.048;
+        return toServoPos(turretAngleDeg);
+
+    }
+    public double toServoPos(double degrees) {
+        return (degrees+120.048)/305.084;
     }
 
     public void initializeHardware() {

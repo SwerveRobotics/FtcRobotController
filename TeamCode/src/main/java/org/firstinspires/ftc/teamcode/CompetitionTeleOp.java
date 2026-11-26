@@ -89,7 +89,9 @@ public class CompetitionTeleOp extends BaseOpMode {
 
                 double tx = result.getTx();
                 double currentHeadingInDegrees = Math.toDegrees(follower.pose().heading());
-                //turnTurretAbsolute(follower.pose().heading(), currentHeadingInDegrees - tx);
+                double turretServoPosition = getTurretServoPosition(getRoughAim(follower.pose().x(), follower.pose().y()), currentHeadingInDegrees);
+                turretServo.setPosition(turretServoPosition);
+                turretServo.setPosition(turretServoPosition);
                 telemetry.addData("Tag TX", tx);
 
             } else {
@@ -100,7 +102,9 @@ public class CompetitionTeleOp extends BaseOpMode {
                 double yToOrigin = follower.pose().y() - 70.75;
                 double angleInRadian = Math.atan2(yToOrigin, xToOrigin);
                 double convertRadiansIntoDegrees = Math.toDegrees(angleInRadian);
-                //turnTurretAbsolute(follower.pose().heading(), convertRadiansIntoDegrees + 180);
+                double turretServoPosition = getTurretServoPosition(getRoughAim(follower.pose().x(), follower.pose().y()), convertRadiansIntoDegrees);
+                turretServo.setPosition(turretServoPosition);
+                turretServo.setPosition(turretServoPosition);
             }
 
 
@@ -143,11 +147,11 @@ public class CompetitionTeleOp extends BaseOpMode {
 
 
 
-            if(gamepad2.right_bumper){
-                turret.faceForward();
-            } else if (gamepad2.left_bumper) {
-                turret.faceBackward();
-            }
+//            if(gamepad2.right_bumper){
+//                turret.faceForward();
+//            } else if (gamepad2.left_bumper) {
+//                turret.faceBackward();
+//            }
 
             //turretIsFast();
             // Hold Y to launch
