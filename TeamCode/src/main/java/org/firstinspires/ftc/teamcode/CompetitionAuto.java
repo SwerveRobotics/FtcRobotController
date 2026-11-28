@@ -157,7 +157,7 @@ public class CompetitionAuto extends BaseOpMode{
             telemetry.update();
             if (chosenPath == AutoPath.GARDEN_PATH && !gardenPartTwoStarted && !Scheduler.isScheduled(gardenPartOne)){
                 //TODO
-                //hiveTipped = !IS_HIVE_SCORABLE();
+                hiveTipped = !IS_HIVE_SCORABLE();
                 schedule(autoRoutineGardenPartTwo(hiveTipped));
                 gardenPartTwoStarted = true;
             }
@@ -235,6 +235,9 @@ public class CompetitionAuto extends BaseOpMode{
         return instant(() -> {intakeMotor.setPower(0);
             transferMotor.setPower(0);}).requiring(intakeMotor);
     }
+//    public Command waitForTip() {
+//        return
+//    }
     public Command moveForward(double millis) {
         return infinite(() -> follower.manual(0.3,0,0)).raceWith(waitMs(millis)).requiring(follower);
     }
@@ -386,7 +389,7 @@ public class CompetitionAuto extends BaseOpMode{
 
                 intakeOff(),
 
-                follow(follower, Paths.line(points[4], points[6]).tangent()),
+                follow(follower, Paths.line(points[4], points[6]).constant(points[6])),
                 shootBalls(4),
                 follow(follower, Paths.line(points[6], points[7]).constant(points[7]))
         );
