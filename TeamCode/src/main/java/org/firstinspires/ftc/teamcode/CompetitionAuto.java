@@ -207,7 +207,7 @@ public class CompetitionAuto extends BaseOpMode{
     }
     public Command spinupLaunch() {
         return sequential (
-            instant(()-> turret.turnRelative(turret.servoPosToAngle(.409))),
+            instant(()-> turret.turnRelative(turret.servoPosToAngle(.40))),
             instant(() -> turret.setVelocity(VELOCITY, VELOCITY)));
     }
     public Command intake(long millis) {
@@ -347,23 +347,23 @@ public class CompetitionAuto extends BaseOpMode{
         shootPose = poseFactory.of(79.1085, 24, -90);//always face the back
     }
     public void initializeShootPath(Pose[] shootPoses, PoseFactory poseFactory) {
-        shootPoses[0] = poseFactory.of(52.431, 7.2652, 90);           // start
-        shootPoses[1] = poseFactory.of(52.31, 24, 90);               // path1
-        shootPoses[2] = poseFactory.of(28.9718, 11.3368, 0);   // point2
-        shootPoses[3] = poseFactory.of(14.1328, 10.6519, 0);
+        shootPoses[0] = poseFactory.of(55, 8, 90);           // start
+        shootPoses[1] = poseFactory.of(60, 24, 90);               // path1
+        shootPoses[2] = poseFactory.of(29, 13, 0);   // point2
+        shootPoses[3] = poseFactory.of(14, 13, 0);
         // point3
         shootPoses[4] = poseFactory.of(56.0542, 128.0638, 50.0106);
         // point4
-        Pose point4Control1 = poseFactory.of(20.2091, 80.9294, 0);
-        Pose point4Control2 = poseFactory.of(22.1937, 110.1101, 0);
-        Pose point4Segment1Start = poseFactory.of(56.0542, 128.0638, 0);
-        Pose point4Segment1End = poseFactory.of(56.0542, 128.0638, 0);
+        shootPoses[8] = poseFactory.of(20.2091, 80.9294, 0);
+        shootPoses[9] = poseFactory.of(22.1937, 110.1101, 0);
+//        point4Segment1Start = poseFactory.of(56.0542, 128.0638, 0);
+//        point4Segment1End = poseFactory.of(56.0542, 128.0638, 0);
 
-        shootPoses[5] = poseFactory.of(55.8442, 117, 0);
+
 
         // point4Control1
-        shootPoses[6] = poseFactory.of(55.8442, 117, -91.0871);      // point5
-        shootPoses[7] = poseFactory.of(15.1157, 95.9429, -152.6605); // point6
+        shootPoses[6] = poseFactory.of(60, 120, -90);      // point5
+        shootPoses[7] = poseFactory.of(23, 95.9429, -90); // point6
     }
 
     public Command autoRoutineShoot() {
@@ -380,14 +380,14 @@ public class CompetitionAuto extends BaseOpMode{
                         .constant(points[3])
                         .with(Constants.foresightConfig.maxPathSpeed.at(0.5)) // 50% of max speed
                 ),
-                follow(follower, Paths.curve(points[3], points[8], points[9], points[4]).heading(Interpolator.piecewise().until(
-                        1,
-                        Interpolator.linear(points[10], points[11])
-                ))),
+                follow(follower, Paths.curve(points[3],points[8] , points[9], points[4]).tangent()
+                ),
+
 
                 intakeOff(),
-                shootBalls(4),
+
                 follow(follower, Paths.line(points[4], points[6]).tangent()),
+                shootBalls(4),
                 follow(follower, Paths.line(points[6], points[7]).constant(points[7]))
         );
     }
