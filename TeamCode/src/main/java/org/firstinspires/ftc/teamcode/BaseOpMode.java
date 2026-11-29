@@ -92,7 +92,6 @@ abstract public class BaseOpMode extends LinearOpMode {
     public final List<Integer> BLUE_LIST = List.of(38, 39, 40, 41, 42, 43, 44, 45);
 
     //---------------------------------------------------------------
-    //public Limelight3AAccess extends limelight;
     protected boolean IS_HIVE_SCORABLE() {
         LLResult result = limelight.getLatestResult();
         if (result != null && result.isValid()) {
@@ -141,12 +140,7 @@ abstract public class BaseOpMode extends LinearOpMode {
         return tagBlue == teamBlue;
     }
 
-//    public void initializeLimelight() {
-//        limelight = hardwareMap.get(Limelight3A.class, "limelight");
-//        telemetry.setMsTransmissionInterval(11);
-//        limelight.pipelineSwitch(0);
-//        limelight.start();
-//    }
+
 
 
     //step 2: pick the goal point based on which cell is up
@@ -251,7 +245,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
         //limelight camera
 
-        //limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
         //set motors to be energized
         intakeMotor.setMotorEnable();
