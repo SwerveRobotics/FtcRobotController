@@ -17,7 +17,6 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
-import org.firstinspires.ftc.teamcode.procedures.Turret;
 
 import java.util.List;
 import java.util.Set;
@@ -239,7 +238,7 @@ abstract public class BaseOpMode extends LinearOpMode {
         launchMotor2 = hardwareMap.get(DcMotorEx.class, "launch2");
         turretServo = hardwareMap.get(Servo.class, "turretServo");
         turretServo2 = hardwareMap.get(Servo.class, "turretServo2");
-        turret = new Turret(launchMotor1, launchMotor2, turretServo, turretServo2);
+        turret = new Turret(hardwareMap);
         //initialize motors
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intake");
         transferMotor = hardwareMap.get(DcMotorEx.class, "transfer");
