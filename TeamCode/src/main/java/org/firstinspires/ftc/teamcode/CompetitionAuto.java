@@ -89,16 +89,9 @@ public class CompetitionAuto extends BaseOpMode {
                 telemetry.addLine(line); // but with appropriate printing method
             }
             telemetry.update();
-            Boolean detectedDown = IS_HIVE_SCORABLE();
 
-            if (detectedDown != null) {
-                hiveDown = detectedDown;
-            }
 
-            if (hiveDown) {
-                // Hive is tipped
-                // Execute your response
-            }
+
         }
         if (isStopRequested()) {
             return;
