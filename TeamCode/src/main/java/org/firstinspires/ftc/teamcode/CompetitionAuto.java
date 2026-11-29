@@ -31,7 +31,7 @@ import org.firstinspires.ftc.teamcode.menu.TextMenu;
 //67
 import static com.pedropathing.ivy.groups.Groups.parallel;
 @Autonomous(name = "417 Auto")
-public class CompetitionAuto extends BaseOpMode{
+public class CompetitionAuto extends BaseOpMode {
     //when you select the class
     //the values of the paths
     private PoseFactory poseFactory = PoseFactory.degrees();
@@ -50,6 +50,7 @@ public class CompetitionAuto extends BaseOpMode{
         PARKING_PATH,
         SHOOT_PATH
     }
+
     private double parkingBias = 0;
     public double waitTimeMs; //how long we wait at the start
     //what happens when you press the start button on the driver hub
@@ -110,7 +111,7 @@ public class CompetitionAuto extends BaseOpMode{
         follower = Constants.create(hardwareMap);
         //this changes based on path
 
-        switch(chosenPath) {
+        switch (chosenPath) {
             case GARDEN_PATH:
                 initializeGardenPath(points, poseFactory);
                 follower.setPose(points[0]);
@@ -155,15 +156,16 @@ public class CompetitionAuto extends BaseOpMode{
             }
 
             telemetry.update();
-            if (chosenPath == AutoPath.GARDEN_PATH && !gardenPartTwoStarted && !Scheduler.isScheduled(gardenPartOne)){
+            if (chosenPath == AutoPath.GARDEN_PATH && !gardenPartTwoStarted && !Scheduler.isScheduled(gardenPartOne)) {
                 //TODO
-                hiveTipped = !IS_HIVE_SCORABLE();
+                //hiveTipped = !IS_HIVE_SCORABLE();
                 schedule(autoRoutineGardenPartTwo(hiveTipped));
                 gardenPartTwoStarted = true;
             }
         }
         PoseStorage.endPose = follower.pose();
     }
+
     public Command intakeBallForMillis(long millis) {
         return Command.build()
                 .setStart(() -> {
@@ -179,37 +181,42 @@ public class CompetitionAuto extends BaseOpMode{
                 })
                 .requiring(intakeMotor);
     }
-//    public Command rampUp() {
+
+    //    public Command rampUp() {
 //        return instant(() -> { if (flowerRamp != null) flowerRamp.setPosition(RAMP_UP); });
 //    }
 //    public Command rampDown() {
 //        return instant(() -> { if (flowerRamp != null) flowerRamp.setPosition(RAMP_DOWN); });
 //    }
     public Command startUp() {
-        return sequential(instant(() -> turret.setVelocity(VELOCITY,VELOCITY)),
+        return sequential(instant(() -> turret.setVelocity(VELOCITY, VELOCITY)),
                 instant(() -> turret.turnRelative(.4096)));
     }
+
     public Command shootBalls(int numBalls, double angle) {
         return sequential(
-                instant(()-> turret.turnRelative(angle)),
+                instant(() -> turret.turnRelative(angle)),
                 instant(() -> turret.setVelocity(VELOCITY, VELOCITY)),
                 waitMs(700), // tune this
                 instant(() -> gate.setPosition(GATE_OPEN)),
                 instant(() -> intakeAndTransfer(true)),
-                waitMs(numBalls*LAUNCH_TIME),
+                waitMs(numBalls * LAUNCH_TIME),
                 instant(() -> intakeAndTransfer(false)),//longer wait time for launch
                 instant(() -> gate.setPosition(GATE_CLOSED)),
-                instant(() -> turret.setVelocity(0,0))
+                instant(() -> turret.setVelocity(0, 0))
         );
     }
+
     public Command shootBalls(int numBalls) {
         return shootBalls(numBalls, 0);
     }
+
     public Command spinupLaunch() {
-        return sequential (
-            instant(()-> turret.turnRelative(turret.servoPosToAngle(.40))),
-            instant(() -> turret.setVelocity(VELOCITY, VELOCITY)));
+        return sequential(
+                instant(() -> turret.turnRelative(turret.servoPosToAngle(.409))),
+                instant(() -> turret.setVelocity(VELOCITY, VELOCITY)));
     }
+
     public Command intake(long millis) {
         return Command.build()
                 .setStart(() -> {
@@ -227,19 +234,20 @@ public class CompetitionAuto extends BaseOpMode{
 
 
     public Command intakeOn() {
-        return instant(() -> {intakeMotor.setPower(INTAKE_SPEED);
-        transferMotor.setPower(TRANSFER_INTAKE_SPEED);}).requiring(intakeMotor);
+        return instant(() -> {
+            intakeMotor.setPower(INTAKE_SPEED);
+            transferMotor.setPower(TRANSFER_INTAKE_SPEED);
+        }).requiring(intakeMotor);
     }
 
     public Command intakeOff() {
-        return instant(() -> {intakeMotor.setPower(0);
-            transferMotor.setPower(0);}).requiring(intakeMotor);
+        return instant(() -> {
+            intakeMotor.setPower(0);
+            transferMotor.setPower(0);
+        }).requiring(intakeMotor);
     }
-//    public Command waitForTip() {
-//        return
-//    }
     public Command moveForward(double millis) {
-        return infinite(() -> follower.manual(0.3,0,0)).raceWith(waitMs(millis)).requiring(follower);
+        return infinite(() -> follower.manual(0.3, 0, 0)).raceWith(waitMs(millis)).requiring(follower);
     }
 //    public Command determineTip(double) {
 //        return conditional(decider -> (hiveIsScorable))
@@ -306,7 +314,7 @@ public class CompetitionAuto extends BaseOpMode{
         gardenPoses[5] = poseFactory.of(76.4427, 26.1793, -90);
         gardenPoses[6] = poseFactory.of(83.7372, 8.6485, -90);
         gardenPoses[7] = poseFactory.of(83.3717, 29.9152, -90);
-        gardenPoses[8]   = poseFactory.of(129.5481, 36 + parkingBias, -90);
+        gardenPoses[8] = poseFactory.of(129.5481, 36 + parkingBias, -90);
 
         // slightly forward from the start pose, flip the sign on y if it moves the wrong way
         shootPose = poseFactory.of(84.1293, 120, 90);
@@ -370,28 +378,42 @@ public class CompetitionAuto extends BaseOpMode{
     }
 
     public Command autoRoutineShoot() {
-        return sequential(
+        // 1. Saves the first 4 steps into a variable called "firstPart"
+        Command firstPart = sequential(
                 spinupLaunch(),
                 follow(follower, Paths.line(points[0], points[1]).constant(points[1])),
                 shootBalls(4),
-                follow(follower, Paths.line(points[1], points[2]).tangent()),
-
-
-                intakeOn(),
-
-                follow(follower, Paths.line(points[2], points[3])
-                        .constant(points[3])
-                        .with(Constants.foresightConfig.maxPathSpeed.at(0.5)) // 50% of max speed
-                ),
-                follow(follower, Paths.curve(points[3],points[8] , points[9], points[4]).tangent()
-                ),
-
-
-                intakeOff(),
-
-                follow(follower, Paths.line(points[4], points[6]).constant(points[6])),
-                shootBalls(4),
-                follow(follower, Paths.line(points[6], points[7]).constant(points[7]))
+                waitMs(1500)
         );
+
+        // 2. Runs firstPart, then continues into whichever branch is true to guarentee a tip!!!!!!!
+        if (IS_HIVE_SCORABLE() == false) {
+            return sequential(
+                    firstPart,
+                    follow(follower, Paths.line(points[1], points[2]).tangent()),
+                    intakeOn(),
+                    follow(follower, Paths.line(points[2], points[3]).constant(points[3])),
+                    follow(follower, Paths.curve(points[3], points[8], points[9], points[4]).heading(Interpolator.piecewise().until(
+                            1,
+                            Interpolator.linear(points[10], points[11])
+                    ))),
+                    intakeOff(),
+                    shootBalls(4),
+                    follow(follower, Paths.line(points[4], points[6]).tangent()),
+                    follow(follower, Paths.line(points[6], points[7]).constant(points[7]))
+            );
+        } else {
+            return sequential(
+                    firstPart,
+                    follow(follower, Paths.line(points[1], points[2]).tangent()),
+                    intakeOn(),
+                    follow(follower, Paths.line(points[2], points[3]).constant(points[3])),
+                    follow(follower, Paths.line(points[3], points[2]).constant(points[2])),
+                    follow(follower, Paths.line(points[2], points[1]).tangent()),
+                    intakeOff(),
+                    shootBalls(4),
+                    follow(follower, Paths.line(points[1], points[6]).tangent())
+            );
+        }
     }
 }
