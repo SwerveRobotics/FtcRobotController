@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
@@ -30,7 +31,7 @@ import org.firstinspires.ftc.teamcode.menu.TextMenu;
 //67
 import static com.pedropathing.ivy.groups.Groups.parallel;
 @Autonomous(name = "417 Auto")
-public class CompetitionAuto extends BaseOpMode{
+public class CompetitionAuto extends BaseOpMode {
     //when you select the class
     //the values of the paths
     private PoseFactory poseFactory = PoseFactory.degrees();
@@ -49,6 +50,7 @@ public class CompetitionAuto extends BaseOpMode{
         PARKING_PATH,
         SHOOT_PATH
     }
+
     private double parkingBias = 0;
     public double waitTimeMs; //how long we wait at the start
     //what happens when you press the start button on the driver hub
@@ -88,6 +90,9 @@ public class CompetitionAuto extends BaseOpMode{
                 telemetry.addLine(line); // but with appropriate printing method
             }
             telemetry.update();
+
+
+
         }
         if (isStopRequested()) {
             return;
@@ -110,7 +115,7 @@ public class CompetitionAuto extends BaseOpMode{
         follower = Constants.create(hardwareMap);
         //this changes based on path
 
-        switch(chosenPath) {
+        switch (chosenPath) {
             case GARDEN_PATH:
                 initializeGardenPath(points, poseFactory);
                 follower.setPose(points[0]);
@@ -155,7 +160,7 @@ public class CompetitionAuto extends BaseOpMode{
             }
 
             telemetry.update();
-            if (chosenPath == AutoPath.GARDEN_PATH && !gardenPartTwoStarted && !Scheduler.isScheduled(gardenPartOne)){
+            if (chosenPath == AutoPath.GARDEN_PATH && !gardenPartTwoStarted && !Scheduler.isScheduled(gardenPartOne)) {
                 //TODO
                 //hiveTipped = !IS_HIVE_SCORABLE();
                 schedule(autoRoutineGardenPartTwo(hiveTipped));
@@ -164,6 +169,7 @@ public class CompetitionAuto extends BaseOpMode{
         }
         PoseStorage.endPose = follower.pose();
     }
+
     public Command intakeBallForMillis(long millis) {
         return Command.build()
                 .setStart(() -> {
@@ -179,28 +185,42 @@ public class CompetitionAuto extends BaseOpMode{
                 })
                 .requiring(intakeMotor);
     }
-//    public Command rampUp() {
+
+    //    public Command rampUp() {
 //        return instant(() -> { if (flowerRamp != null) flowerRamp.setPosition(RAMP_UP); });
 //    }
 //    public Command rampDown() {
 //        return instant(() -> { if (flowerRamp != null) flowerRamp.setPosition(RAMP_DOWN); });
 //    }
+    public Command startUp() {
+        return sequential(instant(() -> turret.setVelocity(VELOCITY, VELOCITY)),
+                instant(() -> turret.turnRelative(.4096)));
+    }
+
     public Command shootBalls(int numBalls, double angle) {
         return sequential(
-                instant(()-> turret.turnRelative(angle)),
-                instant(() -> turret.setVelocity(VELOCITY_1, VELOCITY_2)),
+                instant(() -> turret.turnRelative(angle)),
+                instant(() -> turret.setVelocity(VELOCITY, VELOCITY)),
                 waitMs(700), // tune this
                 instant(() -> gate.setPosition(GATE_OPEN)),
                 instant(() -> intakeAndTransfer(true)),
-                waitMs(numBalls*LAUNCH_TIME),
+                waitMs(numBalls * LAUNCH_TIME),
                 instant(() -> intakeAndTransfer(false)),//longer wait time for launch
                 instant(() -> gate.setPosition(GATE_CLOSED)),
-                instant(() -> turret.setVelocity(0,0))
+                instant(() -> turret.setVelocity(0, 0))
         );
     }
+
     public Command shootBalls(int numBalls) {
         return shootBalls(numBalls, 0);
     }
+
+    public Command spinupLaunch() {
+        return sequential(
+                instant(() -> turret.turnRelative(turret.servoPosToAngle(.409))),
+                instant(() -> turret.setVelocity(VELOCITY, VELOCITY)));
+    }
+
     public Command intake(long millis) {
         return Command.build()
                 .setStart(() -> {
@@ -217,19 +237,21 @@ public class CompetitionAuto extends BaseOpMode{
 
 
 
-
     public Command intakeOn() {
-        return instant(() -> {intakeMotor.setPower(INTAKE_SPEED);
+        return instant(() -> {
+            intakeMotor.setPower(INTAKE_SPEED);
             transferMotor.setPower(TRANSFER_INTAKE_SPEED);
-            gate.setPosition(GATE_CLOSED);}).requiring(intakeMotor);
+        }).requiring(intakeMotor);
     }
 
     public Command intakeOff() {
-        return instant(() -> {intakeMotor.setPower(0);
-            transferMotor.setPower(0);}).requiring(intakeMotor);
+        return instant(() -> {
+            intakeMotor.setPower(0);
+            transferMotor.setPower(0);
+        }).requiring(intakeMotor);
     }
     public Command moveForward(double millis) {
-        return infinite(() -> follower.manual(0.3,0,0)).raceWith(waitMs(millis)).requiring(follower);
+        return infinite(() -> follower.manual(0.3, 0, 0)).raceWith(waitMs(millis)).requiring(follower);
     }
 //    public Command determineTip(double) {
 //        return conditional(decider -> (hiveIsScorable))
@@ -296,7 +318,7 @@ public class CompetitionAuto extends BaseOpMode{
         gardenPoses[5] = poseFactory.of(76.4427, 26.1793, -90);
         gardenPoses[6] = poseFactory.of(83.7372, 8.6485, -90);
         gardenPoses[7] = poseFactory.of(83.3717, 29.9152, -90);
-        gardenPoses[8]   = poseFactory.of(129.5481, 36 + parkingBias, -90);
+        gardenPoses[8] = poseFactory.of(129.5481, 36 + parkingBias, -90);
 
         // slightly forward from the start pose, flip the sign on y if it moves the wrong way
         shootPose = poseFactory.of(84.1293, 120, 90);
@@ -330,7 +352,7 @@ public class CompetitionAuto extends BaseOpMode{
         );
     }
     public void initializeFlowerPath(Pose[] flowerPoses, PoseFactory poseFactory) {
-        flowerPoses[0] = poseFactory.of(79.1085, 8.6331, -90);
+        flowerPoses[0] = poseFactory.of(79, 8.5, -90);
         flowerPoses[1] = poseFactory.of(84.7, 23.3459, -90);
         flowerPoses[2] = poseFactory.of(94.4916, 17.3314, -90);
         flowerPoses[3] = poseFactory.of(94.0503, 9.5, -90);
@@ -340,19 +362,19 @@ public class CompetitionAuto extends BaseOpMode{
         shootPose = poseFactory.of(79.1085, 24, -90);//always face the back
     }
     public void initializeShootPath(Pose[] shootPoses, PoseFactory poseFactory) {
-        shootPoses[0] = poseFactory.of(52.431, 7.2652, 90);           // start
-        shootPoses[1] = poseFactory.of(52.31, 24, 90);               // path1
-        shootPoses[2] = poseFactory.of(28.9718, 11.3368, 0);   // point2
-        shootPoses[3] = poseFactory.of(14.1328, 10.6519, 0);
+        shootPoses[0] = poseFactory.of(55, 8, 90);           // start
+        shootPoses[1] = poseFactory.of(60, 24, 90);               // path1
+        shootPoses[2] = poseFactory.of(29, 13, 0);   // point2
+        shootPoses[3] = poseFactory.of(14, 13, 0);
         // point3
         shootPoses[4] = poseFactory.of(56.0542, 128.0638, 50.0106);
         // point4
-        Pose point4Control1 = poseFactory.of(20.2091, 80.9294, 0);
-        Pose point4Control2 = poseFactory.of(22.1937, 110.1101, 0);
-        Pose point4Segment1Start = poseFactory.of(56.0542, 128.0638, 0);
-        Pose point4Segment1End = poseFactory.of(56.0542, 128.0638, 0);
+        shootPoses[8] = poseFactory.of(20.2091, 80.9294, 0);
+        shootPoses[9] = poseFactory.of(22.1937, 110.1101, 0);
+//        point4Segment1Start = poseFactory.of(56.0542, 128.0638, 0);
+//        point4Segment1End = poseFactory.of(56.0542, 128.0638, 0);
 
-        shootPoses[5] = poseFactory.of(55.8442, 117, 0);
+
 
         // point4Control1
         shootPoses[6] = poseFactory.of(55.8442, 117, -91.0871);      // point5
@@ -361,7 +383,7 @@ public class CompetitionAuto extends BaseOpMode{
 
     public Command autoRoutineShoot() {
         return sequential(
-                waitMs(waitTimeMs),
+                spinupLaunch(),
                 follow(follower, Paths.line(points[0], points[1]).constant(points[1])),
                 shootBalls(4),
                 follow(follower, Paths.line(points[1], points[2]).tangent()),
@@ -369,12 +391,16 @@ public class CompetitionAuto extends BaseOpMode{
 
                 intakeOn(),
 
-                follow(follower, Paths.line(points[2], points[3]).constant(points[3])),
-                follow(follower, Paths.curve(points[3], points[6], points[7], points[4]).constant(points[4])),
+                follow(follower, Paths.line(points[2], points[3])
+                        .constant(points[3])
+                        .with(Constants.foresightConfig.maxPathSpeed.at(0.5)) // 50% of max speed
+                ),
+                follow(follower, Paths.curve(points[3], points[8], points[9], points[4]).tangent()
+                ),
 
                 intakeOff(),
                 shootBalls(4),
-                follow(follower, Paths.line(points[4], points[6]).tangent()),
+                follow(follower, Paths.line(points[4], points[6]).constant(points[6])),
                 follow(follower, Paths.line(points[6], points[7]).constant(points[7]))
         );
     }
