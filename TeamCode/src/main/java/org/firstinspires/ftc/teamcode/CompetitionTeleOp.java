@@ -41,6 +41,11 @@ public class CompetitionTeleOp extends BaseOpMode {
     private double turretRelative;
 
 
+    public static double TX_KP = 0.3;      // how strongly tx moves the turret (like KP)
+    public static double TX_SIGN = 1;      // flip to -1 if it turns the wrong way
+    private double tagTrim = 0.3;            // current fine-tune, in servo units
+    private boolean tagMode = false;
+
     //private AutoAim autoAim;
     @Override
     public void runOpMode() throws InterruptedException {
@@ -50,8 +55,7 @@ public class CompetitionTeleOp extends BaseOpMode {
         //Auto Aim
         //variable that contains the value which the robot heading will turn
 
-        //limelight.pipelineSwitch(0);
-        //limelight.start();
+        limelight.start();
         //autoAim = new AutoAim();
         //driver press st art on DS
         waitForStart();
@@ -78,8 +82,8 @@ public class CompetitionTeleOp extends BaseOpMode {
             turret.updateLauncherPidf();
 
 
-            //LLResult result = limelight.getLatestResult();
-            LLResult result = null;
+            LLResult result = limelight.getLatestResult();
+            //LLResult result = null;
 
             if (result != null && result.isValid()) {
                 List<FiducialResult> fiducials = result.getFiducialResults();
@@ -122,7 +126,42 @@ public class CompetitionTeleOp extends BaseOpMode {
                 );
                 //turret.servoPosition(turretServoPosition);
             }
+            // A button toggles tag fine-tune on/off
+            if (gamepad2.aWasPressed()) {
+                tagMode = !tagMode; //true
+                tagTrim = 0;  // reset the correction every time it flips
+            }
+            double aim = getTurretServoPosition(getRoughAim(follower.pose().x(), follower.pose().y()),
+                    Math.toDegrees(follower.pose().heading()));
 
+// STAGE 2: fine-tune the aim using the Limelight AprilTag
+            String tagStatus = "off";
+            if (tagMode) {
+                tagStatus = "no tag";  // stays this way if the Limelight sees nothing useful
+                //LLResult result = limelight.getLatestResult();
+                if (result != null && result.isValid()) {  // skip if no data
+                    for (FiducialResult tag : result.getFiducialResults()) {
+                        // only look at our alliance's goal tag (20 = blue, 24 = red)
+                        if (tag.getFiducialId() == (chosenAlliance == Alliance.BLUE ? 20 : 24)) {
+                            // tx = how many degrees off-center the tag is.
+                            // Nudge the trim by that amount (degrees -> servo units)
+                            tagTrim += TX_SIGN * TX_KP * tag.getTargetXDegrees() / 305.084;
+                            tagStatus = "tx " + tag.getTargetXDegrees();
+//                            break;  // found it, stop looking
+                        }
+                    }
+                }
+            }
+
+// debug info on the Driver Hub
+            telemetry.addData("Tag", tagStatus);
+            telemetry.addData("Aim / trim", "%.3f / %.3f", aim, tagTrim);
+
+// send to the turret: odometry aim + tag correction, clamped to 0-1.
+// If aim is NaN (goal not set), don't move the turret.
+            if (!Double.isNaN(aim)) {
+                turret.servoPosition(Math.max(0, Math.min(1, aim + tagTrim)));
+            }
 
             //LAUNCH AND INTAKE CONTROLS
 
@@ -201,32 +240,7 @@ public class CompetitionTeleOp extends BaseOpMode {
             if (gamepad1.right_bumper) {
                 follower.setPose(new Pose(8.5, 8.5, Math.toRadians(90)));
             }
-            //PSEUDO AUTO AIM USING ODOMETRY
-//
-//            if (gamepad1.x) {
-//                if (chosenAlliance.equals(Alliance.BLUE)) {
-//                    targetX = 84;
-//                } else {
-//                    targetX = 58;
-//                }
-//                if (follower.pose().y() > 70) {
-//                    targetY = 86.5; //not 67
-//                }   else {
-//                    targetY = 54.5;
-//                }
-//                targetHeading = Math.toDegrees(Math.atan2(targetY-follower.pose().y(),targetX - follower.pose().x())); //get angle based on target
-//                turret.turnAbsolute(follower.pose().heading(), targetHeading);
-//            }
-            /*
-            // Press A to turn 30 degrees
-            if (gamepad1.a && !turning) {
-                // Set the target to 30 degrees more the heading in follower rn
 
-                targetHeading = follower.pose().heading() + Math.toRadians(30);
-                turning = true;
-            }
-67
-*/
 
 /*
             if (gamepad1.right_bumper && autoA            //TODO: Auto Aim :)
