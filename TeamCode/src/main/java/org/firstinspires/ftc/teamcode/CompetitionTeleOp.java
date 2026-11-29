@@ -5,7 +5,9 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
 import java.lang.Math;
+
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
 
@@ -18,7 +20,7 @@ import java.util.Set;
 
 
 @Config
-@TeleOp(name="417 Teleop")
+@TeleOp(name = "417 Teleop")
 public class CompetitionTeleOp extends BaseOpMode {
     //variables
     ElapsedTime timer = new ElapsedTime();
@@ -94,7 +96,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                 double tx = result.getTx();
                 double currentHeadingInDegrees = Math.toDegrees(follower.pose().heading());
                 double turretServoPosition = getTurretServoPosition(getRoughAim(follower.pose().x(), follower.pose().y()), currentHeadingInDegrees);
-                turret.servoPosition(turretServoPosition);
+                //turret.servoPosition(turretServoPosition);
                 telemetry.addData("Tag TX", tx);
 
             } else {
@@ -110,14 +112,16 @@ public class CompetitionTeleOp extends BaseOpMode {
                 Velocity velocity = follower.velocity();
                 double xVelocity = velocity.vx;
                 double yVelocity = velocity.vy;
-                if(sotm) {
-                    robotx += (xVelocity* .45);
-                    roboty += (yVelocity* .45);
+                if (sotm) {
+                    robotx += (xVelocity * .45);
+                    roboty += (yVelocity * .45);
                 }
-                double turretServoPosition = getTurretServoPosition(getRoughAim(robotx, roboty), convertRadiansIntoDegrees);
-                turret.servoPosition(turretServoPosition);
+                double turretServoPosition = getTurretServoPosition(
+                        getRoughAim(robotx, roboty),
+                        Math.toDegrees(follower.pose().heading())
+                );
+                //turret.servoPosition(turretServoPosition);
             }
-
 
 
             //LAUNCH AND INTAKE CONTROLS
@@ -142,7 +146,7 @@ public class CompetitionTeleOp extends BaseOpMode {
 
 
 //launching!
-            }else if (gamepad2.y){
+            } else if (gamepad2.y) {
                 intakeMotor.setPower(INTAKE_SPEED);//was slower by .5 before
                 transferMotor.setPower(TRANSFER_SPEED);
                 gate.setPosition(GATE_OPEN);
@@ -154,20 +158,18 @@ public class CompetitionTeleOp extends BaseOpMode {
             }
             //launching controls
 
-            if(gamepad2.rightTriggerWasPressed()){
-               turret.setVelocity(VELOCITY, VELOCITY);
-            }else if (gamepad2.left_trigger_pressed){
-               turret.setVelocity(0, 0);
+            if (gamepad2.rightTriggerWasPressed()) {
+                turret.setVelocity(VELOCITY, VELOCITY);
+            } else if (gamepad2.left_trigger_pressed) {
+                turret.setVelocity(0, 0);
             }
 
 
-
-
-//            if(gamepad2.right_bumper){
-//                turret.faceForward();
-//            } else if (gamepad2.left_bumper) {
-//                turret.faceBackward();
-//            }
+            if(gamepad2.right_bumper){
+                turret.faceForward();
+            } else if (gamepad2.left_bumper) {
+                turret.faceBackward();
+            }
 
             //turretIsFast();
             // Hold Y to launch
@@ -200,21 +202,21 @@ public class CompetitionTeleOp extends BaseOpMode {
                 follower.setPose(new Pose(8.5, 8.5, Math.toRadians(90)));
             }
             //PSEUDO AUTO AIM USING ODOMETRY
-
-            if (gamepad1.x) {
-                if (chosenAlliance.equals(Alliance.BLUE)) {
-                    targetX = 84;
-                } else {
-                    targetX = 58;
-                }
-                if (follower.pose().y() > 70) {
-                    targetY = 86.5; //not 67
-                }   else {
-                    targetY = 54.5;
-                }
-                targetHeading = Math.toDegrees(Math.atan2(targetY-follower.pose().y(),targetX - follower.pose().x())); //get angle based on target
-                turret.turnAbsolute(follower.pose().heading(), targetHeading);
-            }
+//
+//            if (gamepad1.x) {
+//                if (chosenAlliance.equals(Alliance.BLUE)) {
+//                    targetX = 84;
+//                } else {
+//                    targetX = 58;
+//                }
+//                if (follower.pose().y() > 70) {
+//                    targetY = 86.5; //not 67
+//                }   else {
+//                    targetY = 54.5;
+//                }
+//                targetHeading = Math.toDegrees(Math.atan2(targetY-follower.pose().y(),targetX - follower.pose().x())); //get angle based on target
+//                turret.turnAbsolute(follower.pose().heading(), targetHeading);
+//            }
             /*
             // Press A to turn 30 degrees
             if (gamepad1.a && !turning) {
@@ -238,7 +240,6 @@ im != null) {
             }
 
  */
-
 
 
             double headingError = targetHeading - follower.pose().heading();
@@ -302,6 +303,7 @@ im != null) {
 
         }
     }
+
     public double doSLOWMODE() {
         if (gamepad1.right_trigger != 0) {
             return ((-gamepad1.right_trigger + 1) / 2) + 0.5;

@@ -29,15 +29,18 @@ abstract public class BaseOpMode extends LinearOpMode {
         RED,
         BLUE
     }
+
     public enum UpCell {
         AUDIENCE,
         SCORING_TABLE,
-        UNKNOWN }
+        UNKNOWN
+    }
+
     //motors;
     protected DcMotorEx launchMotor1;
     protected DcMotorEx launchMotor2;
     protected Servo turretServo;
-    protected Servo turretServo2 ;
+    protected Servo turretServo2;
     protected DcMotorEx intakeMotor;
     protected DcMotorEx transferMotor;
     public double BLUE_GOAL_X = 84;
@@ -49,18 +52,18 @@ abstract public class BaseOpMode extends LinearOpMode {
     //protected Servo flowerRamp;
     protected GoBildaPinpointDriver pinpoint;
     protected Limelight3A limelight;
-    protected Alliance chosenAlliance;
+    protected Alliance chosenAlliance = Alliance.RED;
     protected Follower follower;
 //67
 
-    protected UpCell upCell = UpCell.UNKNOWN; //which cell is up, step 1 sets this
+    protected UpCell upCell = UpCell.AUDIENCE; //which cell is up, step 1 sets this
     //to TEST turret servo in teleop
     public Turret turret;
     //constants
     public static double LAUNCH_TIME = 1000.0;
     public static double INTAKE_SPEED = 1.0;
-    public static double VELOCITY_1 = 900*1.4;
-    public static double VELOCITY_2 = 750*1.4;
+    public static double VELOCITY_1 = 900 * 1.4;
+    public static double VELOCITY_2 = 750 * 1.4;
     public static double VELOCITY = 1050;
 
     public static double TRANSFER_INTAKE_SPEED = 0.5;
@@ -86,49 +89,52 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static boolean AUDIENCE_CELL_IS_HIGH_Y = true; //TODO which y is which cell
 
     public final List<Integer> RED_LIST = List.of(30, 31, 32, 33, 34, 35, 36, 37);
-    public final List<Integer> BLUE_LIST =List.of(38, 39, 40, 41, 42, 43, 44, 45);
-//---------------------------------------------------------------
-    //public Limelight3AAccess extends limelight;
-    protected boolean IS_HIVE_SCORABLE () {
-        LLResult result = limelight.getLatestResult();
-            if (result != null && result.isValid()) {
-                boolean foundScorableTarget = false;
-                double targetErrorX = 0;
-                for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
-                    int id = tag.getFiducialId();
-                    double distMM = distanceToTag(tag);
-                    if (distMM > 0.85) { //dist of 800 or less is down, dist of 900 or more is up
-                        if (tagBelongs(chosenAlliance, id)) {
-                            foundScorableTarget = true;
-                        } else {
-                            telemetry.addLine("wrong team detected");
-                        }
-                    }
-                    targetErrorX = tag.getTargetXDegrees();
-                    telemetry.addData("Horizontal Error (tx)", targetErrorX);
-                    telemetry.addData("Distance to camera", distanceToTag(tag));
+    public final List<Integer> BLUE_LIST = List.of(38, 39, 40, 41, 42, 43, 44, 45);
 
+    //---------------------------------------------------------------
+    //public Limelight3AAccess extends limelight;
+    protected boolean IS_HIVE_SCORABLE() {
+        LLResult result = limelight.getLatestResult();
+        if (result != null && result.isValid()) {
+            boolean foundScorableTarget = false;
+            double targetErrorX = 0;
+            for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+                int id = tag.getFiducialId();
+                double distMM = distanceToTag(tag);
+                if (distMM > 0.85) { //dist of 800 or less is down, dist of 900 or more is up
+                    if (tagBelongs(chosenAlliance, id)) {
+                        foundScorableTarget = true;
+                    } else {
+                        telemetry.addLine("wrong team detected");
+                    }
+                }
+                targetErrorX = tag.getTargetXDegrees();
+                telemetry.addData("Horizontal Error (tx)", targetErrorX);
+                telemetry.addData("Distance to camera", distanceToTag(tag));
             }
-            if (!foundScorableTarget ) {
-                telemetry.addData("status","Target Not Found");
+            if (!foundScorableTarget) {
+                telemetry.addData("status", "Target Not Found");
             }
             return foundScorableTarget;
-        }
-        else {
+        } else {
             telemetry.addData("status", "No Valid Targets Visible");
         }
         return false;
     }
+
     protected double distanceToTag(LLResultTypes.FiducialResult tag) {
         Position x = tag.getTargetPoseCameraSpace().getPosition();
         return distanceToOrigin(x);
     }
+
     protected double distanceToPosition(Position x, Position y) {
-        return Math.sqrt((x.x-y.x)*(x.x-y.x)+(x.y-y.y)*(x.y-y.y)+(x.z-y.z)*(x.z-y.z));
+        return Math.sqrt((x.x - y.x) * (x.x - y.x) + (x.y - y.y) * (x.y - y.y) + (x.z - y.z) * (x.z - y.z));
     }
+
     protected double distanceToOrigin(Position x) {
-        return Math.sqrt(x.x*x.x + x.y*x.y + x.z*x.z);
+        return Math.sqrt(x.x * x.x + x.y * x.y + x.z * x.z);
     }
+
     protected boolean tagBelongs(Alliance team, int id) {
         boolean tagBlue = id > 37;
         boolean teamBlue = team.equals(Alliance.BLUE);
@@ -153,6 +159,7 @@ abstract public class BaseOpMode extends LinearOpMode {
         if (d <= -180) d += 360;
         return d;
     }
+
     private double[] getGoalPoint() {
         if (chosenAlliance == null || upCell == UpCell.UNKNOWN) return null; //dont know yettt
         double x = (chosenAlliance == Alliance.BLUE) ? BLUE_GOAL_X : RED_GOAL_X;
@@ -205,13 +212,23 @@ abstract public class BaseOpMode extends LinearOpMode {
         //return best;
         return goalAngle;
     }
-    public double getTurretServoPosition(double goalAngle, double HeadingDeg){
-        double turretAngleDeg=goalAngle-HeadingDeg+125.084;
+
+    public double getTurretServoPosition(double goalAngle, double HeadingDeg) {
+        double turretAngleDeg = goalAngle - HeadingDeg + 270;
+        if (turretAngleDeg <=90 || turretAngleDeg >= 270){
+            turretAngleDeg-=360;
+        }
         return toServoPos(turretAngleDeg);
 
     }
+
     public double toServoPos(double degrees) {
-        return (degrees+125.084)/305.084;
+        if(degrees >450 || degrees < (-125.084+270) ) {
+            return 1;
+        }
+        degrees %= 360;
+
+        return (degrees + 125.084) / 305.084;
     }
 
     public void initializeHardware() {
@@ -264,6 +281,7 @@ abstract public class BaseOpMode extends LinearOpMode {
         launchMotor1.setDirection(DcMotorSimple.Direction.REVERSE);
         launchMotor2.setDirection(DcMotorSimple.Direction.FORWARD);
     }
+
     //remembers what we last sent to the hub so we only resend when a value changes
     public void intakeAndTransfer(boolean on) {
         if (on) {
@@ -274,6 +292,7 @@ abstract public class BaseOpMode extends LinearOpMode {
             transferMotor.setPower(0);
         }
     }
+
     public void printTelemetry() {
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
@@ -291,7 +310,10 @@ abstract public class BaseOpMode extends LinearOpMode {
 
         telemetry.addData("KI: ", KI);
         telemetry.addData("Turret position", turretServo.getPosition());
-        telemetry.addData("Gate Position", (gate.getPosition() == GATE_OPEN)?"Open":"Closed");
+        telemetry.addData("Gate Position", (gate.getPosition() == GATE_OPEN) ? "Open" : "Closed");
+        telemetry.addData("Goal Position1", getGoalPoint()[0]);
+        telemetry.addData("Goal Position2", getGoalPoint()[1]);
+        telemetry.addData("goal heading", getRoughAim(follower.pose().x(), follower.pose().y()));
         //telemetry.addData("Ramp Position",flowerRamp.getPosition() == RAMP_UP ? "Up":"Down");
         //telemetry.addData("Is Hive Scorable", IS_HIVE_SCORABLE());
     }

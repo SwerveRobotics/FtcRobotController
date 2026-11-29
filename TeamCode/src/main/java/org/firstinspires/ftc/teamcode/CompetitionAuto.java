@@ -373,47 +373,31 @@ public class CompetitionAuto extends BaseOpMode {
 
 
         // point4Control1
-        shootPoses[6] = poseFactory.of(60, 120, -90);      // point5
-        shootPoses[7] = poseFactory.of(23, 95.9429, -90); // point6
+        shootPoses[6] = poseFactory.of(55.8442, 117, -91.0871);      // point5
+        shootPoses[7] = poseFactory.of(15.1157, 95.9429, -152.6605); // point6
     }
 
     public Command autoRoutineShoot() {
-        // 1. Saves the first 4 steps into a variable called "firstPart"
-        Command firstPart = sequential(
+        return sequential(
                 spinupLaunch(),
                 follow(follower, Paths.line(points[0], points[1]).constant(points[1])),
                 shootBalls(4),
-                waitMs(1500)
-        );
+                follow(follower, Paths.line(points[1], points[2]).tangent()),
 
-        // 2. Runs firstPart, then continues into whichever branch is true to guarentee a tip!!!!!!!
-        if (IS_HIVE_SCORABLE() == false) {
-            return sequential(
-                    firstPart,
-                    follow(follower, Paths.line(points[1], points[2]).tangent()),
-                    intakeOn(),
-                    follow(follower, Paths.line(points[2], points[3]).constant(points[3])),
-                    follow(follower, Paths.curve(points[3], points[8], points[9], points[4]).heading(Interpolator.piecewise().until(
-                            1,
-                            Interpolator.linear(points[10], points[11])
-                    ))),
-                    intakeOff(),
-                    shootBalls(4),
-                    follow(follower, Paths.line(points[4], points[6]).tangent()),
-                    follow(follower, Paths.line(points[6], points[7]).constant(points[7]))
-            );
-        } else {
-            return sequential(
-                    firstPart,
-                    follow(follower, Paths.line(points[1], points[2]).tangent()),
-                    intakeOn(),
-                    follow(follower, Paths.line(points[2], points[3]).constant(points[3])),
-                    follow(follower, Paths.line(points[3], points[2]).constant(points[2])),
-                    follow(follower, Paths.line(points[2], points[1]).tangent()),
-                    intakeOff(),
-                    shootBalls(4),
-                    follow(follower, Paths.line(points[1], points[6]).tangent())
-            );
-        }
+
+                intakeOn(),
+
+                follow(follower, Paths.line(points[2], points[3])
+                        .constant(points[3])
+                        .with(Constants.foresightConfig.maxPathSpeed.at(0.5)) // 50% of max speed
+                ),
+                follow(follower, Paths.curve(points[3], points[8], points[9], points[4]).tangent()
+                ),
+
+                intakeOff(),
+                shootBalls(4),
+                follow(follower, Paths.line(points[4], points[6]).constant(points[6])),
+                follow(follower, Paths.line(points[6], points[7]).constant(points[7]))
+        );
     }
 }
