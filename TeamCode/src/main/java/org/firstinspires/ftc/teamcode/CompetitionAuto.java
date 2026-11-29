@@ -89,6 +89,16 @@ public class CompetitionAuto extends BaseOpMode {
                 telemetry.addLine(line); // but with appropriate printing method
             }
             telemetry.update();
+            Boolean detectedDown = IS_HIVE_SCORABLE();
+
+            if (detectedDown != null) {
+                hiveDown = detectedDown;
+            }
+
+            if (hiveDown) {
+                // Hive is tipped
+                // Execute your response
+            }
         }
         if (isStopRequested()) {
             return;
@@ -348,7 +358,7 @@ public class CompetitionAuto extends BaseOpMode {
         );
     }
     public void initializeFlowerPath(Pose[] flowerPoses, PoseFactory poseFactory) {
-        flowerPoses[0] = poseFactory.of(79.1085, 8.6331, -90);
+        flowerPoses[0] = poseFactory.of(79, 8.5, -90);
         flowerPoses[1] = poseFactory.of(84.7, 23.3459, -90);
         flowerPoses[2] = poseFactory.of(94.4916, 17.3314, -90);
         flowerPoses[3] = poseFactory.of(94.0503, 9.5, -90);

@@ -214,8 +214,10 @@ abstract public class BaseOpMode extends LinearOpMode {
     }
 
     public double getTurretServoPosition(double goalAngle, double HeadingDeg) {
-        double turretAngleDeg = goalAngle - HeadingDeg + 270;
-        if (turretAngleDeg <=90 || turretAngleDeg >= 270){
+        double turretAngleDeg = goalAngle - HeadingDeg - 90;
+        if (turretAngleDeg <= -180){
+            turretAngleDeg+=360;
+        } else if(turretAngleDeg > 180) {
             turretAngleDeg-=360;
         }
         return toServoPos(turretAngleDeg);
@@ -223,7 +225,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     }
 
     public double toServoPos(double degrees) {
-        if(degrees >450 || degrees < (-125.084+270) ) {
+        if(degrees >=180 || degrees < (-125.084) ) {
             return 1;
         }
         degrees %= 360;
