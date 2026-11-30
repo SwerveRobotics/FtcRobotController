@@ -31,7 +31,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     // for auto aim (auto to teleop pose)
     public static double autoEndX = 84;
-    public static double autoEndY = 134;
+    public static double autoEndY = 90;
     public static double autoEndHeading = 270;
 
 
