@@ -122,7 +122,7 @@ public class CompetitionTeleOp extends BaseOpMode{
                 upperFlywheelMot.setVelocity(WHEEL_STOP_SPEED);
             }
 
-            if(gamepad2.leftBumperWasPressed()){
+            if(gamepad1.leftBumperWasPressed()){
                 Pose dynamicControl1;
                 Pose dynamicControl2;
                 if(currPose.x() > 72){
@@ -138,7 +138,7 @@ public class CompetitionTeleOp extends BaseOpMode{
             }
 
             if (gamepad1.aWasPressed()) {
-                follower.setPose(new Pose(12, 12, 0));
+                follower.setPose(new Pose(8, 8, 0));
             }
 
             if(!follower.isBusy()) {
