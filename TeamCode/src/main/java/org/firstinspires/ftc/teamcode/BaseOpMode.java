@@ -1,23 +1,23 @@
 package org.firstinspires.ftc.teamcode;
 
 
-import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-import com.qualcomm.robotcore.hardware.Servo;
 
 abstract public class BaseOpMode extends LinearOpMode {
     // Constants
     public static double MOTOR_D_VALUE = 1;
-    public static double UPPER_LAUNCHER_SPEED = 2400;
-    public static double LOWER_LAUNCHER_SPEED = 2000;
+    public static double UPPER_LAUNCHER_SPEED_FAR = 2400;
+    public static double LOWER_LAUNCHER_SPEED_FAR = 2000;
+
+    public static double UPPER_LAUNCHER_SPEED_NEAR = 2300;
+    public static double LOWER_LAUNCHER_SPEED_NEAR = 1900;
+
     public static double WHEEL_STOP_SPEED = 0;
     public static double TRANSFER_SPEED = 1200;
     public static double BALLS_TO_LAUNCH_TIME = 3500;
@@ -34,7 +34,9 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double autoEndY = 90;
     public static double autoEndHeading = 270;
 
-
+    // for launcher velocity
+    public static double upperLauncherSpeed = UPPER_LAUNCHER_SPEED_FAR;
+    public static double lowerLauncherSpeed = UPPER_LAUNCHER_SPEED_FAR;
 
     public static double PARTNER_LAUNCH_TIME= 10;
     public static double DRIVING_CONTROL_DEADZONE = 0.05;

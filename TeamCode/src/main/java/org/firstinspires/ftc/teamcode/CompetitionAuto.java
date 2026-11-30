@@ -350,8 +350,8 @@ public class CompetitionAuto extends BaseOpMode{
     public Command launchFourBalls() {
         return sequential(
                 // Turn on transfer wheel
-                instant(() -> lowerFlywheelMot.setVelocity(LOWER_LAUNCHER_SPEED)),
-                instant(() -> upperFlywheelMot.setVelocity(UPPER_LAUNCHER_SPEED)),
+                instant(() -> lowerFlywheelMot.setVelocity(LOWER_LAUNCHER_SPEED_FAR)),
+                instant(() -> upperFlywheelMot.setVelocity(UPPER_LAUNCHER_SPEED_FAR)),
                 waitMs(BALLS_TO_LAUNCH_TIME),
                 instant(() -> transferWheelMot.setVelocity(TRANSFER_SPEED)),
 

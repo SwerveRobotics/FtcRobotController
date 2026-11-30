@@ -7,10 +7,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 
 import com.pedropathing.paths.Path;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 @TeleOp(name = "CompetitionTeleOp")
 public class CompetitionTeleOp extends BaseOpMode{
@@ -111,10 +108,19 @@ public class CompetitionTeleOp extends BaseOpMode{
             }
 
             if (gamepad2.yWasPressed()) {
-                lowerFlywheelMot.setVelocity(LOWER_LAUNCHER_SPEED);
-                upperFlywheelMot.setVelocity(UPPER_LAUNCHER_SPEED);
+                upperFlywheelMot.setVelocity(upperLauncherSpeed);
+                lowerFlywheelMot.setVelocity(lowerLauncherSpeed);
             }
 
+            // allows driver to change launch velocity based on position
+            if (gamepad2.dpadUpWasPressed()) {
+                upperLauncherSpeed = UPPER_LAUNCHER_SPEED_FAR;
+                lowerLauncherSpeed = LOWER_LAUNCHER_SPEED_FAR;
+            } else if (gamepad2.dpadDownWasPressed()) {
+                upperLauncherSpeed = UPPER_LAUNCHER_SPEED_NEAR;
+                lowerLauncherSpeed = LOWER_LAUNCHER_SPEED_NEAR;
+
+            }
 
             if(gamepad2.bWasPressed()) {
                 transferWheelMot.setVelocity(WHEEL_STOP_SPEED);
