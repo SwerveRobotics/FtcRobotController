@@ -101,7 +101,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                 double tx = result.getTx();
                 double currentHeadingInDegrees = Math.toDegrees(follower.pose().heading());
                 double turretServoPosition = getTurretServoPosition(getRoughAim(follower.pose().x(), follower.pose().y()), currentHeadingInDegrees);
-                turret.servoPosition(turretServoPosition);
+                //turret.servoPosition(turretServoPosition);
                 telemetry.addData("Tag TX", tx);
 
             } else {
@@ -117,6 +117,8 @@ public class CompetitionTeleOp extends BaseOpMode {
                 Velocity velocity = follower.velocity();
                 double xVelocity = velocity.vx;
                 double yVelocity = velocity.vy;
+                telemetry.addData("xv", xVelocity);
+                telemetry.addData("yv", yVelocity);
                 if (sotm) {
                     robotx -= (xVelocity * .45);
                     roboty -= (yVelocity * .45);
@@ -130,6 +132,7 @@ public class CompetitionTeleOp extends BaseOpMode {
 
 
             //LAUNCH AND INTAKE CONTROLS
+
             //when left stick is pushed up set velocity
             if (gamepad1.b) {
                 sotm = true;

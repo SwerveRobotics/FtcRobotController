@@ -17,7 +17,6 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
-import org.firstinspires.ftc.teamcode.procedures.Turret;
 
 import java.util.List;
 import java.util.Set;
@@ -92,7 +91,6 @@ abstract public class BaseOpMode extends LinearOpMode {
     public final List<Integer> BLUE_LIST = List.of(38, 39, 40, 41, 42, 43, 44, 45);
 
     //---------------------------------------------------------------
-    //public Limelight3AAccess extends limelight;
     protected boolean IS_HIVE_SCORABLE() {
         LLResult result = limelight.getLatestResult();
         if (result != null && result.isValid()) {
@@ -141,12 +139,7 @@ abstract public class BaseOpMode extends LinearOpMode {
         return tagBlue == teamBlue;
     }
 
-//    public void initializeLimelight() {
-//        limelight = hardwareMap.get(Limelight3A.class, "limelight");
-//        telemetry.setMsTransmissionInterval(11);
-//        limelight.pipelineSwitch(0);
-//        limelight.start();
-//    }
+
 
 
     //step 2: pick the goal point based on which cell is up
@@ -239,7 +232,7 @@ abstract public class BaseOpMode extends LinearOpMode {
         launchMotor2 = hardwareMap.get(DcMotorEx.class, "launch2");
         turretServo = hardwareMap.get(Servo.class, "turretServo");
         turretServo2 = hardwareMap.get(Servo.class, "turretServo2");
-        turret = new Turret(launchMotor1, launchMotor2, turretServo, turretServo2);
+        turret = new Turret(hardwareMap);
         //initialize motors
         intakeMotor = hardwareMap.get(DcMotorEx.class, "intake");
         transferMotor = hardwareMap.get(DcMotorEx.class, "transfer");
@@ -251,7 +244,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
         //limelight camera
 
-        //limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
         //set motors to be energized
         intakeMotor.setMotorEnable();
