@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.BaseOpMode;
 @Config
-public class Turret { //67
+public class Turret {
     protected DcMotorEx launchMotor1;
     protected DcMotorEx launchMotor2;
     protected Servo turretServo;

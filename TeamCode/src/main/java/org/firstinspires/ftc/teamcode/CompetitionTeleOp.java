@@ -116,6 +116,8 @@ public class CompetitionTeleOp extends BaseOpMode {
                 Velocity velocity = follower.velocity();
                 double xVelocity = velocity.vx;
                 double yVelocity = velocity.vy;
+                telemetry.addData("xv", xVelocity);
+                telemetry.addData("yv", yVelocity);
                 if (sotm) {
                     robotx += (xVelocity * .45);
                     roboty += (yVelocity * .45);
@@ -142,7 +144,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                 if (result != null && result.isValid()) {  // skip if no data
                     for (FiducialResult tag : result.getFiducialResults()) {
                         // only look at our alliance's goal tag (20 = blue, 24 = red)
-                        if (tag.getFiducialId() == (chosenAlliance == Alliance.BLUE ? 20 : 24)) {
+                        if (tagBelongs(chosenAlliance, tag.getFiducialId())) {
                             // tx = how many degrees off-center the tag is.
                             // Nudge the trim by that amount (degrees -> servo units)
                             tagTrim += TX_SIGN * TX_KP * tag.getTargetXDegrees() / 305.084;
@@ -166,10 +168,8 @@ public class CompetitionTeleOp extends BaseOpMode {
             //LAUNCH AND INTAKE CONTROLS
 
             //when left stick is pushed up set velocity
-            if (gamepad1.b) {
-                sotm = true;
-            } else {
-                sotm = false;
+            if (gamepad1.bWasPressed()) {
+                sotm = !sotm;
             }
             if (gamepad2.left_stick_y > 0.05) {
                 intakeMotor.setPower(INTAKE_SPEED);
@@ -210,7 +210,6 @@ public class CompetitionTeleOp extends BaseOpMode {
                 turret.faceBackward();
             }
 
-            //turretIsFast();
             // Hold Y to launch
 
             //flower intake up and down controls
