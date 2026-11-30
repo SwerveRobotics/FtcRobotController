@@ -31,16 +31,35 @@ public class CompetitionAuto extends BaseOpMode{
     private Pose leaveAndParkStart = poseFactory.of(132.832, 59.8271, 90);
     private Pose leaveAndParkStart_2 = poseFactory.of(132.832, 59.8271, 180);
     private Pose leaveAndPark = poseFactory.of(127, 35, 180);
-    private Pose leaveAndParkControl1 = poseFactory.of(96, 50, 180);
+    private Pose leaveAndParkControl1 = poseFactory.of(88, 35, 180); // old control without second launch: (96, 50, 180);
 
     //For launch and park path
     //private final Pose start = poseFactory.of(84, 134, 90);
     private Pose launchAndParkStart_2 = poseFactory.of(84, 134, 270);
+    private Pose moveForward = poseFactory.of(84, 114, 90);
+    private Pose gardenIntakeEnd = poseFactory.of(126, 114, 90);
+    private Pose gardenIntakeEnd2 = poseFactory.of(105, 103, 90);
+    private Pose gardenIntakeEnd3 = poseFactory.of(126, 133, 0);
+    private Pose backUpFromGarden = poseFactory.of(105, 134, 270);
+    private Pose toSecondLaunchPos = poseFactory.of(105, 25, 270);
+    private Pose toSecondLaunchPos2 = poseFactory.of(80, 25, 90);
+    private Pose inSecondLaunchPos = poseFactory.of(80, 10, 270);
+
+
+    private final Pose gardenPoint1 = poseFactory.of(81.75, 116.75, 0);
+    private final Pose gardenPoint2 = poseFactory.of(100.4483, 116.7474, 0);
+    private final Pose gardenPoint3 = poseFactory.of(125.2332, 134.9275, 65);
+    private final Pose gardenPoint4 = poseFactory.of(140, 132, 65);
+
+    private final Pose flower1Point1 = poseFactory.of(81.7228, 116.75, 270);
+    private final Pose flower1Point2 = poseFactory.of(117.2298, 116.9741, 0);
+    private final Pose flower1Point3 = poseFactory.of(117.4976, 94.8055, 0);
+    private final Pose flower1Point4 = poseFactory.of(131.4147, 94.8652, 0);
+
+
+
     private Pose launchAndPark = poseFactory.of(129, 45, 180);
     private Pose launchAndParkControl1 = poseFactory.of(125, 132, 0);
-    private Pose gardenIntakeEnd = poseFactory.of(126, 133, 270);
-    private Pose gardenIntakeEnd2 = poseFactory.of(116, 133, 0);
-    private Pose gardenIntakeEnd3 = poseFactory.of(136, 133, 0);
 
     private Pose hDLaunchandParkStart = poseFactory.of(80, 9, 90);
     private Pose hDLaunchandPark = poseFactory.of(127, 19, 180);
@@ -77,13 +96,13 @@ public class CompetitionAuto extends BaseOpMode{
                 launchFourBalls(),
                 runIntakeAtPower(1.0),
                 runTransferAtPower(0.5),
-                follow(follower, line(launchAndPark, gardenIntakeEnd).constant(270).with(Constants.foresightConfig.maxPathSpeed.at(0.3))),
-                follow(follower, line(gardenIntakeEnd, gardenIntakeEnd2).constant(270)),
-                follow(follower, line(gardenIntakeEnd2, gardenIntakeEnd3).constant(0)),
+//                follow(follower, gardenIntake()),
+//                driveForwardForTime(3000, 0.2),
                 runIntakeAtPower(0.0),
                 runTransferAtPower(0.0),
-                follow(follower, gardenToLaunch()),
-                launchFourBalls(),
+
+//                follow(follower, toSecondLaunchPos()),
+//                launchFourBalls(),
                 follow(follower, launchAndPark())
         );
     }
@@ -244,12 +263,36 @@ public class CompetitionAuto extends BaseOpMode{
     }
 
     public Path gardenIntake() {
-        Path firstLine = line(launchAndPark, gardenIntakeEnd).constant(270);//with(Constants.foresightConfig.maxPathSpeed.at(0.3));
-        Path secondLine = line(gardenIntakeEnd, gardenIntakeEnd2).constant(270).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
-        Path thirdLine = line(gardenIntakeEnd2, gardenIntakeEnd3).constant(270).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
-        return path(firstLine, secondLine, thirdLine);
+        Path firstline = line(launchAndParkStart_2, gardenPoint1).constant(gardenPoint1).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        Path secondline = line(gardenPoint1, gardenPoint2).constant(gardenPoint2).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        Path thirdline = line(gardenPoint2, gardenPoint3).linear(gardenPoint2, gardenPoint3).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        Path fourthline = line(gardenPoint3, gardenPoint4).constant(gardenPoint4).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        telemetry.addLine("runnign gi");
+
+//        Path secondLine = line(gardenIntakeEnd, gardenIntakeEnd2).linear(gardenIntakeEnd, gardenIntakeEnd2).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+//        Path secondLine = line(gardenIntakeEnd, gardenIntakeEnd2).linear(gardenIntakeEnd, gardenIntakeEnd2).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+//        Path thirdLine = line(gardenIntakeEnd2, gardenIntakeEnd3).linear(gardenIntakeEnd2, gardenIntakeEnd3).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+//        Path thirdLine = line(gardenIntakeEnd2, gardenIntakeEnd3).linear(gardenIntakeEnd2, gardenIntakeEnd3).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        return path(firstline, secondline, thirdline, fourthline);
 
 //        return line(launchAndParkStart_2, gardenIntakeEnd).constant(gardenIntakeEnd).with(Constants.foresightConfig.maxPathSpeed.at(0.1));
+    }
+
+    public Path flower1Intake() {
+        Path firstline = line(launchAndParkStart_2, flower1Point1).constant(flower1Point1).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        Path secondline = line(flower1Point1, flower1Point2).constant(flower1Point2).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        Path thirdline = line(flower1Point2, flower1Point3).constant(flower1Point3).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        Path fourthline = line(flower1Point3, flower1Point4).constant(flower1Point4).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        telemetry.addLine("runnign fi1");
+        return path(firstline, secondline, thirdline, fourthline);
+    }
+
+    public Path toSecondLaunchPos() {
+        Path firstLine = line(gardenIntakeEnd2, backUpFromGarden).linear(gardenIntakeEnd2, backUpFromGarden).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        Path secondLine = line(backUpFromGarden, toSecondLaunchPos).linear(backUpFromGarden, toSecondLaunchPos).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        Path thirdLine = line(toSecondLaunchPos, toSecondLaunchPos2).linear(toSecondLaunchPos, toSecondLaunchPos2).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        Path fourthLine = line(toSecondLaunchPos2, inSecondLaunchPos).linear(toSecondLaunchPos2, inSecondLaunchPos).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        return path(firstLine, secondLine, thirdLine, fourthLine);
     }
 
     public Path gardenToLaunch() {
@@ -316,7 +359,7 @@ public class CompetitionAuto extends BaseOpMode{
                 waitMs(1500), //TODO: need to decide a constant value
 
                 instant(() -> gateServo.setPower(0.3)),
-                waitMs(1000),
+                waitMs(700),
                 instant(() -> gateServo.setPower(0)),
 
 
@@ -328,10 +371,35 @@ public class CompetitionAuto extends BaseOpMode{
                 instant(() -> transferWheelMot.setPower(0.0)),
                 instant(() -> lowerFlywheelMot.setPower(0.0)),
                 instant(() -> upperFlywheelMot.setPower(0.0)),
-                instant(() -> gateServo.setPower(0.0)),
-                instant(() -> gateTarget = -1)
+                instant(() -> gateServo.setPower(-0.3)),
+                waitMs(700),
+                instant(() -> gateServo.setPower(0))
+//                instant(() -> gateServo.setPower(0.0)),
+//                instant(() -> gateTarget = 0)
         );
-      }
+  }
+
+    public Command driveForwardForTime(int timeMs, double power) {
+        telemetry.addLine("driving forward for time");
+        return sequential(
+                instant(() -> {
+                    FRMotor.setPower(power);
+                    BRMotor.setPower(power);
+                    FLMotor.setPower(power);
+                    BLMotor.setPower(power);
+                }),
+
+                waitMs(timeMs),
+
+                instant(() -> {
+                    FRMotor.setPower(0);
+                    BRMotor.setPower(0);
+                    FLMotor.setPower(0);
+                    BLMotor.setPower(0);
+                })
+        );
+    }
+
 
 
 }
