@@ -235,6 +235,26 @@ public class CompetitionAuto extends BaseOpMode {
                 })
                 .requiring(intakeMotor);
     }
+    public Command faceTurretBackward() {
+        return instant(() -> {
+            turret.servoPosition(1);
+        });
+    }
+    public Command faceTurretForward() {
+        return instant(() -> {
+            turret.servoPosition(.4096);
+        });
+    }
+    public Command flowerIntakeDown() {
+        return instant(()-> {
+            flowerRamp.setPosition(0);
+        });
+    }
+    public Command flowerIntakeUp() {
+        return instant(()-> {
+            flowerRamp.setPosition(0.36);
+        });
+    }
 
 
 
@@ -378,8 +398,14 @@ public class CompetitionAuto extends BaseOpMode {
 
 
         // point4Control1
-        shootPoses[6] = poseFactory.of(55.8442, 117, -91.0871);      // point5
+        shootPoses[6] = poseFactory.of(55.8442, 117, 90);      // point5
+        shootPoses[10] = poseFactory.of(48, 120, 90);//flower point
+        shootPoses[11] = poseFactory.of(58, 120, 90);
+        shootPoses[12] = poseFactory.of(55,117,90);
+        shootPoses[13] = poseFactory.of(24,48,180);
+        shootPoses[14] = poseFactory.of(14, 48, 180);
         shootPoses[7] = poseFactory.of(15.1157, 95.9429, -152.6605); // point6
+
     }
 
     public Command autoRoutineShoot() {
@@ -396,14 +422,33 @@ public class CompetitionAuto extends BaseOpMode {
                         .constant(points[3])
                         .with(Constants.foresightConfig.maxPathSpeed.at(0.5)) // 50% of max speed
                 ),
+                intakeOff(),
                 follow(follower, Paths.curve(points[3], points[8], points[9], points[4]).tangent()
                 ),
 
-                intakeOff(),
+
                 follow(follower, Paths.line(points[4], points[6]).constant(points[6])),
                 shootBalls(4),
+                follow(follower, Paths.line(points[6], points[10]).constant(points[10])),
+                flowerIntakeDown(),
+                intakeOn(),
+                follow(follower, Paths.line(points[10], points[11]).constant(points[11])),
+                follow(follower, Paths.line(points[11], points[12]).constant(points[12])),
+                waitMs(1000),
+                intakeOff(),
+                flowerIntakeUp(),
 
-                follow(follower, Paths.line(points[6], points[7]).constant(points[7]))
+                shootBalls(4),
+                follow(follower, Paths.line(points[12], points[13]).constant(points[13])),
+                flowerIntakeDown(),
+                intakeOn(),
+                follow(follower, Paths.line(points[13], points[14]).constant(points[14])),
+                waitMs(1000),
+                intakeOff(),
+                flowerIntakeUp(),
+                follow(follower, Paths.line(points[14], points[12]).constant(points[12])),
+
+                follow(follower, Paths.line(points[12], points[7]).constant(points[7]))
         );
     }
 }
