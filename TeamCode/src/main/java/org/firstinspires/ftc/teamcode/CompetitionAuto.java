@@ -199,7 +199,7 @@ public class CompetitionAuto extends BaseOpMode {
     public Command shootBalls(int numBalls, double angle) {
         return sequential(
                 instant(() -> turret.turnRelative(angle)),
-                instant(() -> turret.setVelocity(VELOCITY, VELOCITY)),
+                instant(() -> turret.setVelocity(VELOCITY_1, VELOCITY_2)),
                 waitMs(700), // tune this
                 instant(() -> gate.setPosition(GATE_OPEN)),
                 instant(() -> intakeAndTransfer(true)),
@@ -217,7 +217,8 @@ public class CompetitionAuto extends BaseOpMode {
     public Command spinupLaunch() {
         return sequential(
                 instant(() -> turret.turnRelative(turret.servoPosToAngle(.409))),
-                instant(() -> turret.setVelocity(VELOCITY, VELOCITY)));
+                instant(() -> flowerRamp.setPosition(.36)),
+                instant(() -> turret.setVelocity(VELOCITY_1, VELOCITY_2)));
     }
 
     public Command intake(long millis) {
@@ -398,8 +399,9 @@ public class CompetitionAuto extends BaseOpMode {
                 ),
 
                 intakeOff(),
-                shootBalls(4),
                 follow(follower, Paths.line(points[4], points[6]).constant(points[6])),
+                shootBalls(4),
+
                 follow(follower, Paths.line(points[6], points[7]).constant(points[7]))
         );
     }

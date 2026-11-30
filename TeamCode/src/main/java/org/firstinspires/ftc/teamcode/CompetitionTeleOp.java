@@ -62,7 +62,7 @@ public class CompetitionTeleOp extends BaseOpMode {
         //TODO: commented out RED_LIST
         follower.setPose(PoseStorage.endPose);
         chosenAlliance = PoseStorage.chosenAlliance;
-        //flowerRamp.setPosition(RAMP_UP);
+        flowerRamp.setPosition(RAMP_UP);
         targetPose = Pose.zero();
         //Set<List> ignoredTags = Set.of(RED_LIST);
         Set<List<Integer>> ignoredTags = Collections.emptySet();
@@ -75,7 +75,12 @@ public class CompetitionTeleOp extends BaseOpMode {
         while (opModeIsActive()) {
             turret.updateLauncherPidf();
 
-
+            if (follower.pose().y() > 72) {
+                upCell = UpCell.AUDIENCE;
+            }
+            else {
+                upCell = UpCell.SCORING_TABLE;
+            }
             //LLResult result = limelight.getLatestResult();
             LLResult result = null;
 
@@ -96,7 +101,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                 double tx = result.getTx();
                 double currentHeadingInDegrees = Math.toDegrees(follower.pose().heading());
                 double turretServoPosition = getTurretServoPosition(getRoughAim(follower.pose().x(), follower.pose().y()), currentHeadingInDegrees);
-                //turret.servoPosition(turretServoPosition);
+                turret.servoPosition(turretServoPosition);
                 telemetry.addData("Tag TX", tx);
 
             } else {
@@ -113,26 +118,31 @@ public class CompetitionTeleOp extends BaseOpMode {
                 double xVelocity = velocity.vx;
                 double yVelocity = velocity.vy;
                 if (sotm) {
-                    robotx += (xVelocity * .45);
-                    roboty += (yVelocity * .45);
+                    robotx -= (xVelocity * .45);
+                    roboty -= (yVelocity * .45);
                 }
                 double turretServoPosition = getTurretServoPosition(
                         getRoughAim(robotx, roboty),
                         Math.toDegrees(follower.pose().heading())
                 );
-                //turret.servoPosition(turretServoPosition);
+                turret.servoPosition(turretServoPosition);
             }
 
 
             //LAUNCH AND INTAKE CONTROLS
-
             //when left stick is pushed up set velocity
             if (gamepad1.b) {
                 sotm = true;
             } else {
                 sotm = false;
             }
-            if (gamepad2.left_stick_y > 0.05) {
+            if (gamepad2.y) {
+                intakeMotor.setPower(INTAKE_SPEED);//was slower by .5 before
+                transferMotor.setPower(TRANSFER_SPEED);
+                gate.setPosition(GATE_OPEN);
+
+            }
+            else if (gamepad2.left_stick_y > 0.05) {
                 intakeMotor.setPower(INTAKE_SPEED);
                 transferMotor.setPower(0);
                 gate.setPosition(GATE_CLOSED);
@@ -143,15 +153,7 @@ public class CompetitionTeleOp extends BaseOpMode {
 
                 transferMotor.setPower(-TRANSFER_SPEED);
                 gate.setPosition(GATE_CLOSED);
-
-
-//launching!
-            } else if (gamepad2.y) {
-                intakeMotor.setPower(INTAKE_SPEED);//was slower by .5 before
-                transferMotor.setPower(TRANSFER_SPEED);
-                gate.setPosition(GATE_OPEN);
-
-            } else {
+            }else {
                 intakeMotor.setPower(0);
                 transferMotor.setPower((0));
                 gate.setPosition(GATE_CLOSED);
@@ -159,17 +161,17 @@ public class CompetitionTeleOp extends BaseOpMode {
             //launching controls
 
             if (gamepad2.rightTriggerWasPressed()) {
-                turret.setVelocity(VELOCITY, VELOCITY);
+                turret.setVelocity(VELOCITY_1, VELOCITY_2);
             } else if (gamepad2.left_trigger_pressed) {
                 turret.setVelocity(0, 0);
             }
 
 
-            if(gamepad2.right_bumper){
-                turret.faceForward();
-            } else if (gamepad2.left_bumper) {
-                turret.faceBackward();
-            }
+//            if(gamepad2.right_bumper){
+//                turret.faceForward();
+//            } else if (gamepad2.left_bumper) {
+//                turret.faceBackward();
+//            }
 
             //turretIsFast();
             // Hold Y to launch
@@ -177,22 +179,23 @@ public class CompetitionTeleOp extends BaseOpMode {
             //flower intake up and down controls
             // Flower intake up and down controls
 
-//            if (gamepad2.dpad_down) {
-//                flowerRamp.getController().pwmEnable();
-//                flowerRamp.setPosition(RAMP_DOWN);
-//                rampMoving = false;
-//            }
-//
-//            if (gamepad2.dpad_up && !lastDpadUp) {
-//                flowerRamp.getController().pwmEnable();
-//                timer.reset();//                flowerRamp.setPosition(RAMP_UP);
-//                rampMoving = true;
-//            }
-//            if (rampMoving && timer.milliseconds() >= 700) {
-//                flowerRamp.getController().pwmDisable();
-//                telemetry.addLine("DISABLEDDDD");
-//                rampMoving = false;
-//            }
+            if (gamepad2.dpad_down) {
+                flowerRamp.getController().pwmEnable();
+                flowerRamp.setPosition(RAMP_DOWN);
+                rampMoving = false;
+            }
+
+            if (gamepad2.dpad_up && !lastDpadUp) {
+                flowerRamp.getController().pwmEnable();
+                flowerRamp.setPosition(RAMP_UP);
+                timer.reset();//
+                rampMoving = true;
+            }
+            if (rampMoving && timer.milliseconds() >= 700) {
+                flowerRamp.getController().pwmDisable();
+                telemetry.addLine("DISABLEDDDD");
+                rampMoving = false;
+            }
 
             lastDpadUp = gamepad2.dpad_up;
             if (gamepad1.left_bumper) {

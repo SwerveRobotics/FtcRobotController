@@ -49,7 +49,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     public double GOAL_Y_LOW = 54.5;
 
     protected Servo gate;
-    //protected Servo flowerRamp;
+    protected Servo flowerRamp;
     protected GoBildaPinpointDriver pinpoint;
     protected Limelight3A limelight;
     protected Alliance chosenAlliance = Alliance.RED;
@@ -62,8 +62,8 @@ abstract public class BaseOpMode extends LinearOpMode {
     //constants
     public static double LAUNCH_TIME = 1000.0;
     public static double INTAKE_SPEED = 1.0;
-    public static double VELOCITY_1 = 900 * 1.4;
-    public static double VELOCITY_2 = 750 * 1.4;
+    public static double VELOCITY_1 = 1080;
+    public static double VELOCITY_2 = 970;
     public static double VELOCITY = 1050;
 
     public static double TRANSFER_INTAKE_SPEED = 0.5;
@@ -73,9 +73,9 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     public static double TRANSFER_SPEED = 1.0;//1
 
+    public static double RAMP_UP = 0.36;
 
-    public static double RAMP_UP = .7;//.14
-    public static double RAMP_DOWN = .23;
+    public static double RAMP_DOWN = 0.0;
 
     //autoaim TODO: tune these values
 
@@ -214,7 +214,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     }
 
     public double getTurretServoPosition(double goalAngle, double HeadingDeg) {
-        double turretAngleDeg = goalAngle - HeadingDeg - 90;
+        double turretAngleDeg = goalAngle - HeadingDeg;
         if (turretAngleDeg <= -180){
             turretAngleDeg+=360;
         } else if(turretAngleDeg > 180) {
@@ -245,7 +245,7 @@ abstract public class BaseOpMode extends LinearOpMode {
         transferMotor = hardwareMap.get(DcMotorEx.class, "transfer");
 
         gate = hardwareMap.get(Servo.class, "gate");
-        //flowerRamp = hardwareMap.get(Servo.class, "flowerRamp");
+        flowerRamp = hardwareMap.get(Servo.class, "flowerRamp");
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
 
