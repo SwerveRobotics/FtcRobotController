@@ -98,7 +98,7 @@ public class CompetitionAuto extends BaseOpMode{
                 runTransferAtPower(0.0),
 
                 follow(follower, toSecondLaunchPos()),
-//                launchFourBalls(),
+                launchFourBalls(),
                 follow(follower, launchAndPark())
         );
     }
