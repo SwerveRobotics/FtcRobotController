@@ -42,8 +42,8 @@ public class CompetitionAuto extends BaseOpMode{
     private Pose gardenIntakeEnd3 = poseFactory.of(126, 133, 0);
     private Pose backUpFromGarden = poseFactory.of(105, 134, 270);
     private Pose toSecondLaunchPos = poseFactory.of(105, 25, 270);
-    private Pose toSecondLaunchPos2 = poseFactory.of(80, 25, 90);
-    private Pose inSecondLaunchPos = poseFactory.of(80, 10, 270);
+    private Pose toSecondLaunchPos2 = poseFactory.of(83, 25, 90);
+    private Pose inSecondLaunchPos = poseFactory.of(80, 10, 90);
 
 
     private final Pose gardenPoint1 = poseFactory.of(81.75, 116.75, 0);
@@ -51,10 +51,10 @@ public class CompetitionAuto extends BaseOpMode{
     private final Pose gardenPoint3 = poseFactory.of(125.2332, 134.9275, 65);
     private final Pose gardenPoint4 = poseFactory.of(140, 132, 65);
 
-    private final Pose flower1Point1 = poseFactory.of(81.7228, 116.75, 270);
-    private final Pose flower1Point2 = poseFactory.of(117.2298, 116.9741, 0);
-    private final Pose flower1Point3 = poseFactory.of(117.4976, 94.8055, 0);
-    private final Pose flower1Point4 = poseFactory.of(131.4147, 94.8652, 0);
+    private final Pose flower1Point1 = poseFactory.of(81.7228, 120.75, 270);
+    private final Pose flower1Point2 = poseFactory.of(117.2298, 120.75, 0);
+    private final Pose flower1Point3 = poseFactory.of(117.4976, 92, 0);
+    private final Pose flower1Point4 = poseFactory.of(127.4147, 92, 0);
 
 
 
@@ -62,19 +62,14 @@ public class CompetitionAuto extends BaseOpMode{
     private Pose launchAndParkControl1 = poseFactory.of(125, 132, 0);
 
     private Pose hDLaunchandParkStart = poseFactory.of(80, 9, 90);
-    private Pose hDLaunchandPark = poseFactory.of(127, 19, 180);
-    private Pose hDLaunchandParkControl1 = poseFactory.of(75, 10, 0);
+    private Pose hDLaunchandPark = poseFactory.of(127, 23, 180);
+    private Pose hDLaunchandParkControl1 = poseFactory.of(75, 14, 0);
     boolean redAlliance;
     private Command decide;
     private Pose startPos;
 
     private double gateVoltage;
     private int gateTarget = -1;
-
-    public enum Alliance {
-        RED,
-        BLUE,
-    }
 
     public enum AutoPath {
         HIVE_UP_PARK,
@@ -96,12 +91,13 @@ public class CompetitionAuto extends BaseOpMode{
                 launchFourBalls(),
                 runIntakeAtPower(1.0),
                 runTransferAtPower(0.5),
+                follow(follower, flower1Intake()),
 //                follow(follower, gardenIntake()),
 //                driveForwardForTime(3000, 0.2),
                 runIntakeAtPower(0.0),
                 runTransferAtPower(0.0),
 
-//                follow(follower, toSecondLaunchPos()),
+                follow(follower, toSecondLaunchPos()),
 //                launchFourBalls(),
                 follow(follower, launchAndPark())
         );
@@ -109,8 +105,8 @@ public class CompetitionAuto extends BaseOpMode{
 
     public Command aRHDlaunchAndPark() {
         return sequential(
-                //waitMs(PARTNER_LAUNCH_TIME),
-                //launchFourBalls(),
+                waitMs(PARTNER_LAUNCH_TIME),
+                launchFourBalls(),
                 follow(follower, hDLaunchandPark())
 
         );
@@ -152,8 +148,10 @@ public class CompetitionAuto extends BaseOpMode{
             return;
         }
 //
-        Alliance chosenAlliance = menu.getResult(Alliance.class, "alliancePicker");
+        chosenAlliance = menu.getResult(Alliance.class, "alliancePicker");
         AutoPath chosenMovement = menu.getResult(AutoPath.class, "pathPicker");
+
+
         //double waitTime = menu.getResult(Double.class, "wait-slider-1");
         switch(chosenAlliance) {
             case RED:
@@ -279,20 +277,20 @@ public class CompetitionAuto extends BaseOpMode{
     }
 
     public Path flower1Intake() {
-        Path firstline = line(launchAndParkStart_2, flower1Point1).constant(flower1Point1).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
-        Path secondline = line(flower1Point1, flower1Point2).constant(flower1Point2).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
-        Path thirdline = line(flower1Point2, flower1Point3).constant(flower1Point3).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        Path firstline = line(launchAndParkStart_2, flower1Point1).constant(flower1Point1).with(Constants.foresightConfig.maxPathSpeed.at(0.6));
+        Path secondline = line(flower1Point1, flower1Point2).constant(flower1Point2).with(Constants.foresightConfig.maxPathSpeed.at(0.6));
+        Path thirdline = line(flower1Point2, flower1Point3).constant(flower1Point3).with(Constants.foresightConfig.maxPathSpeed.at(0.6));
         Path fourthline = line(flower1Point3, flower1Point4).constant(flower1Point4).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
         telemetry.addLine("runnign fi1");
         return path(firstline, secondline, thirdline, fourthline);
     }
 
     public Path toSecondLaunchPos() {
-        Path firstLine = line(gardenIntakeEnd2, backUpFromGarden).linear(gardenIntakeEnd2, backUpFromGarden).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
-        Path secondLine = line(backUpFromGarden, toSecondLaunchPos).linear(backUpFromGarden, toSecondLaunchPos).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
-        Path thirdLine = line(toSecondLaunchPos, toSecondLaunchPos2).linear(toSecondLaunchPos, toSecondLaunchPos2).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
-        Path fourthLine = line(toSecondLaunchPos2, inSecondLaunchPos).linear(toSecondLaunchPos2, inSecondLaunchPos).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
-        return path(firstLine, secondLine, thirdLine, fourthLine);
+//        Path firstLine = line(flower1Point4, flower1Point4).linear(gardenIntakeEnd2, backUpFromGarden).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        Path secondLine = line(flower1Point4, toSecondLaunchPos).tangent().with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        Path thirdLine = line(toSecondLaunchPos, toSecondLaunchPos2).tangent().with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        Path fourthLine = line(toSecondLaunchPos2, inSecondLaunchPos).constant(inSecondLaunchPos).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        return path(secondLine, thirdLine, fourthLine);
     }
 
     public Path gardenToLaunch() {
