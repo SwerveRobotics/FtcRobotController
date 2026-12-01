@@ -203,7 +203,7 @@ public class CompetitionTeleOp extends BaseOpMode {
 
             lastDpadUp = gamepad2.dpad_up;
             if (gamepad1.left_bumper) {
-                fieldCentricCorrectionFactor = -follower.pose().heading();
+                follower.setPose(new Pose(8.5, 144-8.5, Math.toRadians(-90)));
             }
             if (gamepad1.right_bumper) {
                 follower.setPose(new Pose(8.5, 8.5, Math.toRadians(90)));
