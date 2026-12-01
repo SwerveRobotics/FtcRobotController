@@ -64,6 +64,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double VELOCITY_1 = 1080;
     public static double VELOCITY_2 = 970;
     public static double VELOCITY = 1050;
+    public static double sotmConstant = .45;
 
     public static double TRANSFER_INTAKE_SPEED = 0.5;
 
@@ -92,7 +93,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     //---------------------------------------------------------------
     protected boolean IS_HIVE_SCORABLE() {
-        LLResult result = limelight.getLatestResult();
+        LLResult result = null;
         if (result != null && result.isValid()) {
             boolean foundScorableTarget = false;
             double targetErrorX = 0;
@@ -244,7 +245,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
         //limelight camera
 
-        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        //limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
         //set motors to be energized
         intakeMotor.setMotorEnable();
