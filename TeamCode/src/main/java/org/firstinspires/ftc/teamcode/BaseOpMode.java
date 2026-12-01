@@ -15,8 +15,8 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double UPPER_LAUNCHER_SPEED_FAR = 2400;
     public static double LOWER_LAUNCHER_SPEED_FAR = 2000;
 
-    public static double UPPER_LAUNCHER_SPEED_NEAR = 2300;
-    public static double LOWER_LAUNCHER_SPEED_NEAR = 1900;
+    public static double UPPER_LAUNCHER_SPEED_NEAR = 2450;
+    public static double LOWER_LAUNCHER_SPEED_NEAR = 2050;
 
     public static double WHEEL_STOP_SPEED = 0;
     public static double TRANSFER_SPEED = 1200;
@@ -34,19 +34,45 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double autoEndY = 90;
     public static double autoEndHeading = 270;
 
+    // also for AUTOAIM
+    double aimTargetX = 72;
+    double aimTargetY = 72;
+
+    public enum Alliance {
+        RED,
+        BLUE
+    }
+
+    // the near goal is the one closer to the audience (so it has a lower y value)
+    public enum Goal {
+        NEAR,
+        FAR
+    }
+
+    public static Alliance chosenAlliance = Alliance.BLUE;
+    public static Goal chosenGoal = Goal.NEAR;
+
+    // coordinate options for aiming at
+    public static double[] RED_FAR = {58, 86.5};
+    public static double[] RED_NEAR = {58, 54.5};
+    public static double[] BLUE_FAR = {84, 86.5};
+    public static double[] BLUE_NEAR = {84, 54.5};
+
+
+
     // for launcher velocity
     public static double upperLauncherSpeed = UPPER_LAUNCHER_SPEED_FAR;
     public static double lowerLauncherSpeed = LOWER_LAUNCHER_SPEED_FAR;
 
-    public static double PARTNER_LAUNCH_TIME= 10;
+    public static double PARTNER_LAUNCH_TIME= 2000;
     public static double DRIVING_CONTROL_DEADZONE = 0.05;
 
     protected DcMotorEx transferWheelMot;
     protected DcMotorEx lowerFlywheelMot;
     protected DcMotorEx upperFlywheelMot;
     protected DcMotorEx intakeMot;
-    protected CRServo leftIntakeServo;
-    protected CRServo rightIntakeServo;
+    protected CRServo leftFIServo; //flower intake
+    protected CRServo rightFIServo; //flower intake
     protected CRServo gateServo;
     protected AnalogInput gateServoFeedback;
 
@@ -64,8 +90,9 @@ abstract public class BaseOpMode extends LinearOpMode {
         transferWheelMot = hardwareMap.get(DcMotorEx.class, "feedLaunch");
         intakeMot = hardwareMap.get(DcMotorEx.class, "motIntake");
 
-//        rightIntakeServo = hardwareMap.get(CRServo.class, "rightservo");
-//        leftIntakeServo = hardwareMap.get(CRServo.class, "leftservo");
+//        leftFIServo = hardwareMap.get(CRServo.class, "leftFIServo");
+//        rightFIServo = hardwareMap.get(CRServo.class, "rightFIServo");
+
         gateServo = hardwareMap.get(CRServo.class, "gateServo");
         gateServoFeedback = hardwareMap.get(AnalogInput.class, "gateServoFeedback");
 
