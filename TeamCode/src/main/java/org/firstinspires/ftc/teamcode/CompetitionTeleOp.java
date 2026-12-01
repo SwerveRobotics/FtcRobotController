@@ -19,14 +19,6 @@ public class CompetitionTeleOp extends BaseOpMode{
     private Pose autoDriveControl2 = poseFactory.of(20,30,90);
 
 
-    // AUTOAIM
-    double aimTargetX = 72;
-    double aimTargetY = 72;
-
-
-
-
-
     @Override
     public void runOpMode() throws InterruptedException {
         initializeHardware();
@@ -144,10 +136,17 @@ public class CompetitionTeleOp extends BaseOpMode{
             }
 
             if (gamepad1.aWasPressed()) {
-                follower.setPose(new Pose(8, 8, 0));
+                follower.setPose(new Pose(133.5, 8, 0));
             }
 
             if(!follower.isBusy()) {
+                if (Math.abs(gamepad1.left_stick_x) > DRIVING_CONTROL_DEADZONE ||
+                        Math.abs(gamepad1.left_stick_y) > DRIVING_CONTROL_DEADZONE ||
+                        Math.abs(gamepad1.right_stick_x) > DRIVING_CONTROL_DEADZONE) {
+
+                    follower.stop();
+                }
+
                 double slowModeMultiplier = doSLOWMODE();
 
                 double drive = 0;
@@ -219,6 +218,34 @@ public class CompetitionTeleOp extends BaseOpMode{
     }
 
     public double autoAim(Pose currPose) {
+        // deciding where to aim
+        if (currPose.y() < 70.75) {
+            chosenGoal = Goal.NEAR;
+        } else {
+            chosenGoal = Goal.FAR;
+        }
+
+        if (chosenAlliance == Alliance.RED) {
+            if (chosenGoal == Goal.NEAR) {
+                aimTargetX = RED_NEAR[0];
+                aimTargetY = RED_NEAR[1];
+            } else {
+                aimTargetX = RED_FAR[0];
+                aimTargetY = RED_FAR[1];
+
+            }
+        } else {
+            if (chosenGoal == Goal.NEAR) {
+                aimTargetX = BLUE_NEAR[0];
+                aimTargetY = BLUE_NEAR[1];
+            } else {
+                aimTargetX = BLUE_FAR[0];
+                aimTargetY = BLUE_FAR[1];
+
+            }
+        }
+
+
         double deltaX = aimTargetX - currPose.x();
         double deltaY = aimTargetY - currPose.y();
 
@@ -236,6 +263,12 @@ public class CompetitionTeleOp extends BaseOpMode{
 
         telemetry.addData("Target Heading", targetHeading);
         telemetry.addData("Current Heading", currPose.heading());
+        telemetry.addData("Current x", currPose.x());
+        telemetry.addData("Current y", currPose.y());
+        telemetry.addData("Aim x", aimTargetX);
+        telemetry.addData("Aim y", aimTargetY);
+        telemetry.addData("chosen alliance", chosenAlliance);
+        telemetry.addData("chosen goal", chosenGoal);
         telemetry.addData(" Turn Power", turn);
 
 
