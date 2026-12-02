@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.Servo;
 
 abstract public class BaseOpMode extends LinearOpMode {
     // Constants
@@ -28,6 +29,9 @@ abstract public class BaseOpMode extends LinearOpMode {
     public double gateError;
     public static int gateIndex = 0;
     double GATE_VOLT_TOLERANCE = 0.05;
+
+    double FLOWER_INTAKE_POS_UP = 0;
+    double FLOWER_INTAKE_POS_DOWN = 0.5;
 
     // for auto aim (auto to teleop pose)
     public static double autoEndX = 84;
@@ -71,8 +75,8 @@ abstract public class BaseOpMode extends LinearOpMode {
     protected DcMotorEx lowerFlywheelMot;
     protected DcMotorEx upperFlywheelMot;
     protected DcMotorEx intakeMot;
-    protected CRServo leftFIServo; //flower intake
-    protected CRServo rightFIServo; //flower intake
+    protected Servo leftFIServo; //flower intake
+    protected Servo rightFIServo; //flower intake
     protected CRServo gateServo;
     protected AnalogInput gateServoFeedback;
 
@@ -90,8 +94,8 @@ abstract public class BaseOpMode extends LinearOpMode {
         transferWheelMot = hardwareMap.get(DcMotorEx.class, "feedLaunch");
         intakeMot = hardwareMap.get(DcMotorEx.class, "motIntake");
 
-//        leftFIServo = hardwareMap.get(CRServo.class, "leftFIServo");
-//        rightFIServo = hardwareMap.get(CRServo.class, "rightFIServo");
+        leftFIServo = hardwareMap.get(Servo.class, "leftFIServo");
+        rightFIServo = hardwareMap.get(Servo.class, "rightFIServo");
 
         gateServo = hardwareMap.get(CRServo.class, "gateServo");
         gateServoFeedback = hardwareMap.get(AnalogInput.class, "gateServoFeedback");
@@ -148,7 +152,8 @@ abstract public class BaseOpMode extends LinearOpMode {
         transferWheelMot.setDirection(DcMotor.Direction.FORWARD);
         intakeMot.setDirection(DcMotor.Direction.FORWARD);
 
-//        leftIntakeServo.setDirection(CRServo.Direction.REVERSE);
+        leftFIServo.setDirection(Servo.Direction.REVERSE);
+
         gateServo.setDirection(CRServo.Direction.FORWARD);
 
 

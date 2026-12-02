@@ -75,6 +75,13 @@ public class CompetitionTeleOp extends BaseOpMode{
                 transferWheelMot.setVelocity(WHEEL_STOP_SPEED);
             }
 
+            if (gamepad2.dpadUpWasPressed()) {
+                rightFIServo.setPosition(FLOWER_INTAKE_POS_UP);
+                leftFIServo.setPosition(FLOWER_INTAKE_POS_UP);
+            } else if (gamepad2.dpadDownWasPressed()) {
+                rightFIServo.setPosition(FLOWER_INTAKE_POS_DOWN);
+                leftFIServo.setPosition(FLOWER_INTAKE_POS_DOWN);
+            }
 
 
             if (gamepad2.xWasPressed()) {
