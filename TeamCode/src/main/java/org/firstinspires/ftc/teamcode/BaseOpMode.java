@@ -19,7 +19,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
-
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import java.util.List;
 import java.util.Set;
 
@@ -313,6 +314,8 @@ abstract public class BaseOpMode extends LinearOpMode {
     }
 
     public void initializeHardware() {
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+
         //initializeLimelight();
         launchMotor1 = hardwareMap.get(DcMotorEx.class, "launch1");
         launchMotor2 = hardwareMap.get(DcMotorEx.class, "launch2");
@@ -373,7 +376,6 @@ abstract public class BaseOpMode extends LinearOpMode {
             transferMotor.setPower(0);
         }
     }
-
     public void printTelemetry() {
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
@@ -381,9 +383,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 //        telemetry.addData("Intake speed", intakeMotor.getVelocity());
 //        telemetry.addData("Transfer speed", transferMotor.getPower());
 //        telemetry.addData("Average Turret Speed", turret.avgSpeed() );
-        telemetry.addData("launch Motor 1: ", launchMotor1.getVelocity());
 
-        telemetry.addData("launch Motor 2: ", launchMotor2.getVelocity());
 
         telemetry.addData("KP: ", KP);
 
@@ -395,6 +395,11 @@ abstract public class BaseOpMode extends LinearOpMode {
         telemetry.addData("Goal Position1", getGoalPoint()[0]);
         telemetry.addData("Goal Position2", getGoalPoint()[1]);
         telemetry.addData("goal heading", getRoughAim(follower.pose().x(), follower.pose().y()));
+        telemetry.addLine();
+        telemetry.addData("target velocity", VELOCITY);
+        telemetry.addData("launch Motor 1: ", launchMotor1.getVelocity());
+
+        telemetry.addData("launch Motor 2: ", launchMotor2.getVelocity());
         //telemetry.addData("Ramp Position",flowerRamp.getPosition() == RAMP_UP ? "Up":"Down");
         //telemetry.addData("Is Hive Scorable", IS_HIVE_SCORABLE());
     }
