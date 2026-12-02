@@ -175,6 +175,21 @@ abstract public class BaseOpMode extends LinearOpMode {
     protected double getTurretAbsoluteAngle() {
         return (turret.getAngle() + follower.pose().heading()) % 360.0;
     }
+    protected Pose votePose(LLResult pic) {
+        int count = 0;
+        double xSum = 0;
+        double ySum = 0;
+        Pose currPose;
+        for (LLResultTypes.FiducialResult tag : pic.getFiducialResults()) {
+            currPose = getRobotPose(tag);
+            xSum += currPose.x();
+            ySum += currPose.y();
+            count ++;
+        }
+        xSum /= count;
+        ySum /= count;
+        return new Pose(xSum, ySum, follower.pose().heading());
+    }
 
 
     //---------------------------------------------------------------
@@ -333,7 +348,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
         //limelight camera
 
-        //limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
         //set motors to be energized
         intakeMotor.setMotorEnable();
