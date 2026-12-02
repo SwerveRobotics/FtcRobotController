@@ -5,8 +5,6 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp(name = "Servo Tester")
 public class Servo_testing extends BaseOpMode {
-    Servo turretServo;
-    Servo turretServo2;
 
     private double position = 0.5;
 
