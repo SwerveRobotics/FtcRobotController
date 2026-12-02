@@ -41,7 +41,6 @@ public class CompetitionTeleOp extends BaseOpMode {
     private double turretRelative;
 
 
-
     //private AutoAim autoAim;
     @Override
     public void runOpMode() throws InterruptedException {
@@ -121,8 +120,8 @@ public class CompetitionTeleOp extends BaseOpMode {
                 telemetry.addData("xv", xVelocity);
                 telemetry.addData("yv", yVelocity);
                 if (sotm) {
-                    robotx += (xVelocity * sotmConstant);
-                    roboty += (yVelocity * sotmConstant);
+                    robotx -= (xVelocity * .45);
+                    roboty -= (yVelocity * .45);
                 }
                 double turretServoPosition = getTurretServoPosition(
                         getRoughAim(robotx, roboty),
@@ -165,7 +164,7 @@ public class CompetitionTeleOp extends BaseOpMode {
             //launching controls
 
             if (gamepad2.rightTriggerWasPressed()) {
-                //turret.setVelocity(VELOCITY_1, VELOCITY_2);
+                turret.setVelocity(VELOCITY_1, VELOCITY_2);
             } else if (gamepad2.left_trigger_pressed) {
                 turret.setVelocity(0, 0);
             }
@@ -195,15 +194,15 @@ public class CompetitionTeleOp extends BaseOpMode {
                 timer.reset();//
                 rampMoving = true;
             }
-//            if (rampMoving && timer.milliseconds() >= 700) {
-//                flowerRamp.getController().pwmDisable();
-//                telemetry.addLine("DISABLEDDDD");
-//                rampMoving = false;
-//            }
+            if (rampMoving && timer.milliseconds() >= 700) {
+                flowerRamp.getController().pwmDisable();
+                telemetry.addLine("DISABLEDDDD");
+                rampMoving = false;
+            }
 
             lastDpadUp = gamepad2.dpad_up;
             if (gamepad1.left_bumper) {
-                follower.setPose(new Pose(8.5, 144-8.5, Math.toRadians(-90)));
+                fieldCentricCorrectionFactor = -follower.pose().heading();
             }
             if (gamepad1.right_bumper) {
                 follower.setPose(new Pose(8.5, 8.5, Math.toRadians(90)));
@@ -305,7 +304,7 @@ im != null) {
             telemetry.addData("Field-centric drive: ", fieldCentric);
             telemetry.addData("FC correction angle: ", fieldCentricCorrectionFactor);
             telemetry.addData("Turret Target heading", turretRelative);
-            telemetry.addData("Sotm is active", sotm);
+
             telemetry.update();
 
         }
