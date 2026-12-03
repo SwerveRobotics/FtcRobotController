@@ -219,12 +219,12 @@ abstract public class BaseOpMode extends LinearOpMode {
     }
 
     public double toServoPos(double degrees) {
-        if(degrees >=180 || degrees < (-125.084) ) {
+        if(degrees >=180 || degrees < (-100) ) {
             return 1;
         }
         degrees %= 360;
 
-        return (degrees + 125.084) / 305.084;
+        return (degrees + 100) / 275;
     }
 
     public void initializeHardware() {

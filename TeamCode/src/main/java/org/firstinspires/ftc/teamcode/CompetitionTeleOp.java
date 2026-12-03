@@ -165,7 +165,7 @@ public class CompetitionTeleOp extends BaseOpMode {
             //launching controls
 
             if (gamepad2.rightTriggerWasPressed()) {
-                //turret.setVelocity(VELOCITY_1, VELOCITY_2);
+                turret.setVelocity(VELOCITY_1, VELOCITY_2);
             } else if (gamepad2.left_trigger_pressed) {
                 turret.setVelocity(0, 0);
             }
@@ -203,10 +203,10 @@ public class CompetitionTeleOp extends BaseOpMode {
 
             lastDpadUp = gamepad2.dpad_up;
             if (gamepad1.left_bumper) {
-                follower.setPose(new Pose(8.5, 144-8.5, Math.toRadians(-90)));
+                follower.setPose(new Pose(144-8.5, 144-8.5, Math.toRadians(-90)));
             }
             if (gamepad1.right_bumper) {
-                follower.setPose(new Pose(8.5, 8.5, Math.toRadians(90)));
+                follower.setPose(new Pose(144-8.5, 8.5, Math.toRadians(90)));
             }
             //PSEUDO AUTO AIM USING ODOMETRY
 //
