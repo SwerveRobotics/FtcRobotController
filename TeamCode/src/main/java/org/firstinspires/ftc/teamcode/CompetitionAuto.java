@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.loonybot.sidekick.Sk;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -112,8 +113,11 @@ public class CompetitionAuto extends BaseOpMode {
         autoParkingStartPose = poseFactory.of(126.2764, 9.6619, 90);
 
         Scheduler.reset();
+        Sk.note("constants");
+
         follower = Constants.create(hardwareMap);
         //this changes based on path
+        Sk.note("path menu");
 
         switch (chosenPath) {
             case GARDEN_PATH:
@@ -140,7 +144,10 @@ public class CompetitionAuto extends BaseOpMode {
                 schedule(autoParkingPath());
                 telemetry.addLine("How did you do this? You have to choose a path!");
         }
+        Sk.note("follower update");
         follower.update();
+        Sk.note("wait for start");
+
         waitForStart();
 
 
