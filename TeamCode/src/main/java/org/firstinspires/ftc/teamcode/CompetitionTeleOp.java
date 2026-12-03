@@ -52,7 +52,7 @@ public class CompetitionTeleOp extends BaseOpMode {
         //variable that contains the value which the robot heading will turn
 
         //limelight.pipelineSwitch(0);
-        //limelight.start();
+        limelight.start();
         //autoAim = new AutoAim();
         //driver press st art on DS
         waitForStart();
@@ -82,28 +82,50 @@ public class CompetitionTeleOp extends BaseOpMode {
             else {
                 upCell = UpCell.SCORING_TABLE;
             }
-            //LLResult result = limelight.getLatestResult();
-            LLResult result = null;
-
+            LLResult result = limelight.getLatestResult();
             if (result != null && result.isValid()) {
+
+                boolean tagDetected = false;
+
                 List<FiducialResult> fiducials = result.getFiducialResults();
+
                 for (FiducialResult tag : fiducials) {
                     int id = tag.getFiducialId();
 
-                    // Skip any tag on your exclusion list TODO: commented out below
-                    if (ignoredTags.contains(id)) {
-                        continue;
+                    if (tagBelongs(chosenAlliance, id)) {
+                        tagDetected = true;
+
+                        telemetry.addData("AprilTag Detected", id);
+                        telemetry.addData("TX", tag.getTargetXDegrees());
+
+                        break;
                     }
-                    double tx = tag.getTargetXDegrees();
-                    double ty = tag.getTargetYDegrees();
-                    telemetry.addData("Valid Tag " + id, "tx: %.2f, ty: %.2f", tx, ty);
+                }
+                //Claclute normal rough aim
+                double roughAim = getRoughAim(
+                        follower.pose().x(),
+                        follower.pose().y()
+                );
+
+                // Add 3 degrees if an alliance AprilTag is detected
+                double targetAngle = roughAim;
+
+                if (tagDetected) {
+                    targetAngle += 3;
                 }
 
-                double tx = result.getTx();
-                double currentHeadingInDegrees = Math.toDegrees(follower.pose().heading());
-                double turretServoPosition = getTurretServoPosition(getRoughAim(follower.pose().x(), follower.pose().y()), currentHeadingInDegrees);
-                //turret.servoPosition(turretServoPosition);
-                telemetry.addData("Tag TX", tx);
+                // Convert angle to servo position
+                double turretServoPosition = getTurretServoPosition(
+                        targetAngle,
+                        Math.toDegrees(follower.pose().heading())
+                );
+
+                turret.servoPosition(turretServoPosition);
+
+                telemetry.addData("Tag Detected", tagDetected);
+                telemetry.addData("Target Angle", targetAngle);
+                telemetry.addData("Servo Position", turretServoPosition);
+
 
             } else {
                 // midpoint = (70.75, 70.75)
