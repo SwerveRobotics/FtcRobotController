@@ -47,8 +47,8 @@ abstract public class BaseOpMode extends LinearOpMode {
     protected DcMotorEx transferMotor;
     public double BLUE_GOAL_X = 84;
     public double RED_GOAL_X = 58;
-    public double GOAL_Y_HIGH = 86.5;
-    public double GOAL_Y_LOW = 54.5;
+    public double GOAL_Y_HIGH = 96;
+    public double GOAL_Y_LOW = 48;
 
     protected Servo gate;
     protected Servo flowerRamp;
@@ -75,6 +75,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double GATE_CLOSED = 0.13;
 
     public static double TRANSFER_SPEED = 1.0;//1
+    public static double CONSTANTTHINGY = 290;
 
     public static double RAMP_UP = 0.36;
 
@@ -82,9 +83,9 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     //autoaim TODO: tune these values
 
-    public static double KP = 50;
-    public static double KI = 5;
-    public static double KD = 5;
+    public static double KP = 10;
+    public static double KI = 3;
+    public static double KD = 0;
     public static double KF = 15;
     protected double limelightAngle = 39.4;
     private static final double[] tagCMOffset = {-16.5, -7, 7, 16.5};
@@ -257,7 +258,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     private double[] getGoalPoint() {
         if (chosenAlliance == null || upCell == UpCell.UNKNOWN) return null; //dont know yettt
-        double x = (chosenAlliance == Alliance.BLUE) ? BLUE_GOAL_X : RED_GOAL_X;
+        double x = 58; //(chosenAlliance == Alliance.BLUE) ? BLUE_GOAL_X : RED_GOAL_X;
         boolean high = (upCell == UpCell.AUDIENCE) == AUDIENCE_CELL_IS_HIGH_Y;
         return new double[]{x,
                 high ? GOAL_Y_HIGH : GOAL_Y_LOW};
@@ -320,12 +321,12 @@ abstract public class BaseOpMode extends LinearOpMode {
     }
 
     public double toServoPos(double degrees) {
-        if(degrees >=180 || degrees < (-100) ) {
+        if(degrees >=180 || degrees < (180-CONSTANTTHINGY) ) {
             return 1;
         }
         degrees %= 360;
 
-        return (degrees + 100) / 275;
+        return (degrees + 125.084) / CONSTANTTHINGY;
     }
 
     public void initializeHardware() {
