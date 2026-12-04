@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.config.Config;
 //import com.google.blocks.ftcrobotcontroller.runtime.HardwareAccess;
 //import com.google.blocks.ftcrobotcontroller.runtime.Limelight3AAccess;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
@@ -16,8 +17,10 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
-
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import java.util.List;
 import java.util.Set;
 
@@ -44,8 +47,8 @@ abstract public class BaseOpMode extends LinearOpMode {
     protected DcMotorEx transferMotor;
     public double BLUE_GOAL_X = 84;
     public double RED_GOAL_X = 58;
-    public double GOAL_Y_HIGH = 86.5;
-    public double GOAL_Y_LOW = 54.5;
+    public double GOAL_Y_HIGH = 96;
+    public double GOAL_Y_LOW = 48;
 
     protected Servo gate;
     protected Servo flowerRamp;
@@ -72,6 +75,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double GATE_CLOSED = 0.13;
 
     public static double TRANSFER_SPEED = 1.0;//1
+    public static double CONSTANTTHINGY = 290;
 
     public static double RAMP_UP = 0.36;
 
@@ -79,10 +83,12 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     //autoaim TODO: tune these values
 
-    public static double KP = 50;
-    public static double KI = 5;
-    public static double KD = 5;
+    public static double KP = 10;
+    public static double KI = 3;
+    public static double KD = 0;
     public static double KF = 15;
+    protected double limelightAngle = 39.4;
+    private static final double[] tagCMOffset = {-16.5, -7, 7, 16.5};
     // For seeing if hive is down or not
     public boolean hiveDown = true;
 
@@ -90,6 +96,102 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     public final List<Integer> RED_LIST = List.of(30, 31, 32, 33, 34, 35, 36, 37);
     public final List<Integer> BLUE_LIST = List.of(38, 39, 40, 41, 42, 43, 44, 45);
+    protected Position rotatePitch(Position p, double angleDegrees) {
+        double angleRadians = Math.toRadians(angleDegrees);
+        double x = p.x;
+        double y = p.y*Math.cos(angleRadians) - p.z * Math.sin(angleRadians);
+        double z = p.y*Math.sin(angleRadians) + p.z * Math.cos(angleRadians);
+        return new Position(p.unit, x, y, z, 67);
+    }
+    protected Position rotateYaw(Position p, double angleDegrees) {
+        double angleRadians = Math.toRadians(angleDegrees);
+        double x = p.x * Math.cos(angleRadians) - p.y * Math.sin(angleRadians);
+        double y = p.x * Math.sin(angleRadians) + p.y * Math.cos(angleRadians);
+        double z = p.z;
+        return new Position(p.unit, x, y, z, 67);
+    }
+    protected static Position allegedTagPosition(int id) {
+        double x = 181;
+        double y = 181;
+        double z = 126;
+        byte close;
+        int offset = (id + 2) % 4;
+        if (id < 34) { //red close to origin
+            x += 32.375;
+            y -= 32.375;
+            close = 1;
+
+        } else if (id < 38) { //red far
+            x += 32.375;
+            y += 32.375;
+            close = -1;
+
+        } else if (id < 42) { //blue far
+            x -= 32.375;
+            y += 32.375;
+            close = -1;
+
+        } else { //blue close
+            x -= 32.375;
+            y -= 32.375;
+            close = 1;
+        }
+        x += close * tagCMOffset[offset];
+        return new Position(DistanceUnit.CM, x, y, z, 67);
+    }
+    protected boolean tagHigh(Position p) {
+        return p.y > 120;
+    }
+    protected Position cameraPositionField(LLResultTypes.FiducialResult tag) {
+        Position cameraToTarget = rotateYaw(rotatePitch(tag.getTargetPoseCameraSpace().getPosition(), -limelightAngle), -getTurretAbsoluteAngle());
+        Position fieldToTarget = allegedTagPosition(tag.getFiducialId());
+        boolean tagHigh = tagHigh(cameraToTarget);
+        telemetry.addData("Tag " + tag.getFiducialId() + " is up", tagHigh);
+        return subtractPositions(fieldToTarget, cameraToTarget, DistanceUnit.CM);
+    }
+    protected Position subtractPositions(Position p1, Position p2, DistanceUnit unit) {
+        p1 = p1.toUnit(unit);
+        p2 = p2.toUnit(unit);
+        double x = p1.x -p2.x;
+        double y = p1.y -p2.y;
+        double z = p1.y -p2.y;
+        return new Position(unit, x, y, z, 67);
+    }
+    protected Position cameraPositionRobot() {
+        double angleRad = Math.toRadians(turret.getAngle()+follower.pose().heading());
+        double x = 14.5 * Math.cos(angleRad);
+        double y = 14.5 * Math.sin(angleRad);
+        double z = 29.6;
+        return new Position(DistanceUnit.CM, x,y,z, 67);
+    }
+    protected Pose getRobotPose(LLResultTypes.FiducialResult tag) {
+        Position robotPosition = subtractPositions(cameraPositionField(tag), cameraPositionRobot(), DistanceUnit.INCH);
+        if (Math.abs(robotPosition.z) < 3) {
+            return new Pose(robotPosition.x, robotPosition.y, follower.pose().heading());
+        } else {
+            telemetry.addLine("Robot Pose is off by 3 inches vertically or more");
+            return follower.pose();
+        }
+    }
+    protected double getTurretAbsoluteAngle() {
+        return (turret.getAngle() + follower.pose().heading()) % 360.0;
+    }
+    protected Pose votePose(LLResult pic) {
+        int count = 0;
+        double xSum = 0;
+        double ySum = 0;
+        Pose currPose;
+        for (LLResultTypes.FiducialResult tag : pic.getFiducialResults()) {
+            currPose = getRobotPose(tag);
+            xSum += currPose.x();
+            ySum += currPose.y();
+            count ++;
+        }
+        xSum /= count;
+        ySum /= count;
+        return new Pose(xSum, ySum, follower.pose().heading());
+    }
+
 
     //---------------------------------------------------------------
     protected boolean IS_HIVE_SCORABLE() {
@@ -156,7 +258,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     private double[] getGoalPoint() {
         if (chosenAlliance == null || upCell == UpCell.UNKNOWN) return null; //dont know yettt
-        double x = (chosenAlliance == Alliance.BLUE) ? BLUE_GOAL_X : RED_GOAL_X;
+        double x = 58; //(chosenAlliance == Alliance.BLUE) ? BLUE_GOAL_X : RED_GOAL_X;
         boolean high = (upCell == UpCell.AUDIENCE) == AUDIENCE_CELL_IS_HIGH_Y;
         return new double[]{x,
                 high ? GOAL_Y_HIGH : GOAL_Y_LOW};
@@ -219,15 +321,22 @@ abstract public class BaseOpMode extends LinearOpMode {
     }
 
     public double toServoPos(double degrees) {
-        if(degrees >=180 || degrees < (-100) ) {
+        if(degrees >=180 || degrees < (180-CONSTANTTHINGY) ) {
             return 1;
         }
         degrees %= 360;
 
-        return (degrees + 100) / 275;
+        return (degrees + 125.084) / CONSTANTTHINGY;
+    }
+    protected double getLaunchSpeedCoefficient(double horizontalDistance) {
+        double ratio = horizontalDistance/16;
+        double tan = Math.tan(Math.toRadians(60));
+        return ratio * Math.sqrt((horizontalDistance * tan - 57)/(16*tan - 57));
     }
 
     public void initializeHardware() {
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+
         //initializeLimelight();
         launchMotor1 = hardwareMap.get(DcMotorEx.class, "launch1");
         launchMotor2 = hardwareMap.get(DcMotorEx.class, "launch2");
@@ -288,7 +397,6 @@ abstract public class BaseOpMode extends LinearOpMode {
             transferMotor.setPower(0);
         }
     }
-
     public void printTelemetry() {
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
@@ -296,9 +404,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 //        telemetry.addData("Intake speed", intakeMotor.getVelocity());
 //        telemetry.addData("Transfer speed", transferMotor.getPower());
 //        telemetry.addData("Average Turret Speed", turret.avgSpeed() );
-        telemetry.addData("launch Motor 1: ", launchMotor1.getVelocity());
 
-        telemetry.addData("launch Motor 2: ", launchMotor2.getVelocity());
 
         telemetry.addData("KP: ", KP);
 
@@ -310,6 +416,11 @@ abstract public class BaseOpMode extends LinearOpMode {
         telemetry.addData("Goal Position1", getGoalPoint()[0]);
         telemetry.addData("Goal Position2", getGoalPoint()[1]);
         telemetry.addData("goal heading", getRoughAim(follower.pose().x(), follower.pose().y()));
+        telemetry.addLine();
+        telemetry.addData("target velocity", VELOCITY);
+        telemetry.addData("launch Motor 1: ", launchMotor1.getVelocity());
+
+        telemetry.addData("launch Motor 2: ", launchMotor2.getVelocity());
         //telemetry.addData("Ramp Position",flowerRamp.getPosition() == RAMP_UP ? "Up":"Down");
         //telemetry.addData("Is Hive Scorable", IS_HIVE_SCORABLE());
     }

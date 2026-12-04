@@ -39,6 +39,7 @@ public class CompetitionTeleOp extends BaseOpMode {
     private double targetHeading = 0;
     private DrivePowers fcPowers;
     private double turretRelative;
+    boolean turretOn = true;
 
 
 
@@ -131,8 +132,8 @@ public class CompetitionTeleOp extends BaseOpMode {
                 // midpoint = (70.75, 70.75)
                 follower.pose().x();
                 follower.pose().y();
-                double xToOrigin = follower.pose().x() - 70.75;
-                double yToOrigin = follower.pose().y() - 70.75;
+                double xToOrigin = follower.pose().x() - 72;
+                double yToOrigin = follower.pose().y() - 72;
                 double robotx = follower.pose().x();
                 double roboty = follower.pose().y();
                 double angleInRadian = Math.atan2(yToOrigin, xToOrigin);
@@ -150,7 +151,9 @@ public class CompetitionTeleOp extends BaseOpMode {
                         getRoughAim(robotx, roboty),
                         Math.toDegrees(follower.pose().heading())
                 );
-                turret.servoPosition(turretServoPosition);
+                if(turretOn) {
+                    turret.servoPosition(turretServoPosition);
+                }
             }
 
 
@@ -192,12 +195,16 @@ public class CompetitionTeleOp extends BaseOpMode {
                 turret.setVelocity(0, 0);
             }
 
-
-//            if(gamepad2.right_bumper){
-//                turret.faceForward();
-//            } else if (gamepad2.left_bumper) {
-//                turret.faceBackward();
-//            }
+            if (gamepad2.dpad_left&& turretOn) {
+                turretOn=false;
+            } else if (gamepad2.dpad_right && !turretOn) {
+                turretOn=true;
+            }
+            if(gamepad2.right_bumper && !turretOn){
+               turret.faceForward();
+            } else if (gamepad2.left_bumper && !turretOn) {
+                turret.faceBackward();
+            }
 
             //turretIsFast();
             // Hold Y to launch
@@ -225,10 +232,10 @@ public class CompetitionTeleOp extends BaseOpMode {
 
             lastDpadUp = gamepad2.dpad_up;
             if (gamepad1.left_bumper) {
-                follower.setPose(new Pose(144-8.5, 144-8.5, Math.toRadians(-90)));
+                follower.setPose(new Pose(7.75, 144-8.5, Math.toRadians(-90)));
             }
             if (gamepad1.right_bumper) {
-                follower.setPose(new Pose(144-8.5, 8.5, Math.toRadians(90)));
+                follower.setPose(new Pose(7.75, 8.5, Math.toRadians(90)));
             }
             //PSEUDO AUTO AIM USING ODOMETRY
 //
