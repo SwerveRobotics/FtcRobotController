@@ -328,6 +328,11 @@ abstract public class BaseOpMode extends LinearOpMode {
 
         return (degrees + 125.084) / CONSTANTTHINGY;
     }
+    protected double getLaunchSpeedCoefficient(double horizontalDistance) {
+        double ratio = horizontalDistance/16;
+        double tan = Math.tan(Math.toRadians(60));
+        return ratio * Math.sqrt((horizontalDistance * tan - 57)/(16*tan - 57));
+    }
 
     public void initializeHardware() {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
