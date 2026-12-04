@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.loonybot.sidekick.Sk;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -113,11 +112,8 @@ public class CompetitionAuto extends BaseOpMode {
         autoParkingStartPose = poseFactory.of(126.2764, 9.6619, 90);
 
         Scheduler.reset();
-        Sk.note("constants");
-
         follower = Constants.create(hardwareMap);
         //this changes based on path
-        Sk.note("path menu");
 
         switch (chosenPath) {
             case GARDEN_PATH:
@@ -144,10 +140,7 @@ public class CompetitionAuto extends BaseOpMode {
                 schedule(autoParkingPath());
                 telemetry.addLine("How did you do this? You have to choose a path!");
         }
-        Sk.note("follower update");
         follower.update();
-        Sk.note("wait for start");
-
         waitForStart();
 
 
@@ -207,14 +200,14 @@ public class CompetitionAuto extends BaseOpMode {
     public Command shootBalls(int numBalls, double angle) {
         return sequential(
                 instant(() -> turret.turnRelative(angle)),
-                instant(() -> turret.setVelocity(VELOCITY_1, VELOCITY_2)),
+                //instant(() -> turret.setVelocity(VELOCITY_1, VELOCITY_2)),
                 waitMs(700), // tune this
                 instant(() -> gate.setPosition(GATE_OPEN)),
                 instant(() -> intakeAndTransfer(true)),
                 waitMs(numBalls * LAUNCH_TIME),
                 instant(() -> intakeAndTransfer(false)),//longer wait time for launch
-                instant(() -> gate.setPosition(GATE_CLOSED)),
-                instant(() -> turret.setVelocity(0, 0))
+                instant(() -> gate.setPosition(GATE_CLOSED))
+                //instant(() -> turret.setVelocity(0, 0))
         );
     }
 
@@ -242,6 +235,26 @@ public class CompetitionAuto extends BaseOpMode {
                 })
                 .requiring(intakeMotor);
     }
+    public Command faceTurretBackward() {
+        return instant(() ->
+                turret.servoPosition(1)
+        );
+    }
+    public Command faceTurretForward() {
+        return instant(() ->
+                turret.servoPosition(.4096)
+        );
+    }
+    public Command flowerIntakeDown() {
+        return instant(()-> {
+            flowerRamp.setPosition(0);
+        });
+    }
+    public Command flowerIntakeUp() {
+        return instant(()-> {
+            flowerRamp.setPosition(0.36);
+        });
+    }
 
 
 
@@ -261,7 +274,7 @@ public class CompetitionAuto extends BaseOpMode {
     public Command moveForward(double millis) {
         return infinite(() -> follower.manual(0.3, 0, 0)).raceWith(waitMs(millis)).requiring(follower);
     }
-//    public Command determineTip(double) {
+    //    public Command determineTip(double) {
 //        return conditional(decider -> (hiveIsScorable))
 //    }
     public Command autoRoutineGardenPartOne() {
@@ -272,7 +285,7 @@ public class CompetitionAuto extends BaseOpMode {
                 shootBalls(4,180),
 
                 parallel(follow(follower, Paths.line(shootPose, points[1]).constant(points[1]))
-                        ),
+                ),
 
                 // drive into the balls with intake running
                 intakeOn(),
@@ -373,9 +386,9 @@ public class CompetitionAuto extends BaseOpMode {
         shootPoses[0] = poseFactory.of(55, 8, 90);           // start
         shootPoses[1] = poseFactory.of(60, 24, 90);               // path1
         shootPoses[2] = poseFactory.of(29, 13, 0);   // point2
-        shootPoses[3] = poseFactory.of(14, 13, 0);
+        shootPoses[3] = poseFactory.of(14, 8, 0);
         // point3
-        shootPoses[4] = poseFactory.of(56.0542, 128.0638, 50.0106);
+        shootPoses[4] = poseFactory.of(56.0542, 120, 50);
         // point4
         shootPoses[8] = poseFactory.of(20.2091, 80.9294, 0);
         shootPoses[9] = poseFactory.of(22.1937, 110.1101, 0);
@@ -385,13 +398,20 @@ public class CompetitionAuto extends BaseOpMode {
 
 
         // point4Control1
-        shootPoses[6] = poseFactory.of(55.8442, 117, -91.0871);      // point5
+        shootPoses[6] = poseFactory.of(55.8442, 117, -90);      // point5
+        shootPoses[10] = poseFactory.of(48, 120, 90);//flower point
+        shootPoses[11] = poseFactory.of(48, 125, 90);
+        shootPoses[12] = poseFactory.of(48,117,90);
+        shootPoses[13] = poseFactory.of(55,117,-90);
+
         shootPoses[7] = poseFactory.of(15.1157, 95.9429, -152.6605); // point6
+
     }
 
     public Command autoRoutineShoot() {
         return sequential(
                 spinupLaunch(),
+                waitMs(1500),
                 follow(follower, Paths.line(points[0], points[1]).constant(points[1])),
                 shootBalls(4),
                 follow(follower, Paths.line(points[1], points[2]).tangent()),
@@ -400,17 +420,34 @@ public class CompetitionAuto extends BaseOpMode {
                 intakeOn(),
 
                 follow(follower, Paths.line(points[2], points[3])
-                        .constant(points[3])
-                        .with(Constants.foresightConfig.maxPathSpeed.at(0.5)) // 50% of max speed
+                                .constant(points[3])
+                        // // 50% of max speed
                 ),
-                follow(follower, Paths.curve(points[3], points[8], points[9], points[4]).tangent()
+
+                follow(follower, Paths.curve(points[3], points[8], points[9], points[4]).tangent().with(Constants.foresightConfig.maxPathSpeed.at(1.0))
                 ),
+
+
+                follow(follower, Paths.line(points[4], points[6]).constant(points[6]).with(Constants.foresightConfig.maxPathSpeed.at(1.0))), //curve to shoot pose on scoretable side
 
                 intakeOff(),
-                follow(follower, Paths.line(points[4], points[6]).constant(points[6])),
+                shootBalls(4),
+                follow(follower, Paths.line(points[6], points[10]).constant(points[10])), //setup for flower
+                flowerIntakeDown(),
+                waitMs(500),
+                intakeOn(),
+                follow(follower, Paths.line(points[10], points[11]).constant(points[11])), //intake from flower
+                waitMs(1000),
+                follow(follower, Paths.line(points[11], points[12]).constant(points[12])),
+
+                follow(follower, Paths.line(points[12], points[13]).constant(points[13])),//go back to launch
+//                intakeOff(),
+//                flowerIntakeUp(),
+
                 shootBalls(4),
 
-                follow(follower, Paths.line(points[6], points[7]).constant(points[7]))
+
+                follow(follower, Paths.line(points[13], points[7]).constant(points[7])) //park
         );
     }
 }
