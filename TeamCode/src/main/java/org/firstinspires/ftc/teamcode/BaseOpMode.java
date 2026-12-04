@@ -391,7 +391,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     public void intakeAndTransfer(boolean on) {
         if (on) {
             intakeMotor.setPower(INTAKE_SPEED);
-            transferMotor.setPower(0.5 * TRANSFER_SPEED);
+            transferMotor.setPower(TRANSFER_SPEED);
         } else {
             intakeMotor.setPower(0);
             transferMotor.setPower(0);

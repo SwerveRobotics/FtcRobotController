@@ -86,7 +86,7 @@ public class CompetitionTeleOp extends BaseOpMode {
 
             LLResult result = limelight.getLatestResult();
 
-            if (result != null && result.isValid() && sotm==false) {
+            if (result != null && result.isValid() && !sotm) {
 
                 // Normal odometry-based rough aiming
                 double roughAim = getRoughAim(
@@ -101,7 +101,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                 int tag2;
 
                 if (chosenAlliance == Alliance.RED) {
-                    if (upCell == UpCell.AUDIENCE) {
+                    if (follower.pose().y()<72) {
                         tag1 = 35;
                         tag2 = 36;
                     } else {
@@ -109,7 +109,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                         tag2 = 31;
                     }
                 } else {
-                    if (upCell == UpCell.AUDIENCE) {
+                    if (follower.pose().y()<72) {
                         tag1 = 39;
                         tag2 = 40;
                     } else {

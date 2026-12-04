@@ -31,9 +31,9 @@ public class Turret {
     private boolean turretAtLimit = false;
     private final ElapsedTime turretTimer = new ElapsedTime();
 
-    public double KP = 150;
-    public double KI = 0;
-    public double KD = 5;
+    public static double KP = 150;
+    public static double KI = 3;
+    public static double KD = 5;
     public double KF = 15;
 
     public Turret(HardwareMap hardwareMap){
