@@ -42,7 +42,7 @@ public class CompetitionTeleOp extends BaseOpMode {
     boolean turretOn = true;
 
 
-
+    public static double LIMELIGHT_TX_GAIN = 1.0;
     //private AutoAim autoAim;
     @Override
     public void runOpMode() throws InterruptedException {
@@ -82,37 +82,75 @@ public class CompetitionTeleOp extends BaseOpMode {
             }
             else {
                 upCell = UpCell.SCORING_TABLE;
-            }
+        }
+
             LLResult result = limelight.getLatestResult();
-            if (result != null && result.isValid()) {
 
-                boolean tagDetected = false;
+            if (result != null && result.isValid() && sotm==false) {
 
-                List<FiducialResult> fiducials = result.getFiducialResults();
-
-                for (FiducialResult tag : fiducials) {
-                    int id = tag.getFiducialId();
-
-                    if (tagBelongs(chosenAlliance, id)) {
-                        tagDetected = true;
-
-                        telemetry.addData("AprilTag Detected", id);
-                        telemetry.addData("TX", tag.getTargetXDegrees());
-
-                        break;
-                    }
-                }
-                //Claclute normal rough aim
+                // Normal odometry-based rough aiming
                 double roughAim = getRoughAim(
                         follower.pose().x(),
                         follower.pose().y()
                 );
 
-                // Add 3 degrees if an alliance AprilTag is detected
                 double targetAngle = roughAim;
 
-                if (tagDetected) {
-                    targetAngle += 3;
+                // Select the two inner AprilTags
+                int tag1;
+                int tag2;
+
+                if (chosenAlliance == Alliance.RED) {
+                    if (upCell == UpCell.AUDIENCE) {
+                        tag1 = 35;
+                        tag2 = 36;
+                    } else {
+                        tag1 = 32;
+                        tag2 = 31;
+                    }
+                } else {
+                    if (upCell == UpCell.AUDIENCE) {
+                        tag1 = 39;
+                        tag2 = 40;
+                    } else {
+                        tag1 = 44;
+                        tag2 = 43;
+                    }
+                }
+
+                double tx1 = Double.NaN;
+                double tx2 = Double.NaN;
+
+                List<FiducialResult> fiducials = result.getFiducialResults();
+
+                // Find both AprilTags
+                for (FiducialResult tag : fiducials) {
+
+                    int id = tag.getFiducialId();
+
+                    if (id == tag1) {
+                        tx1 = tag.getTargetXDegrees();
+                    }
+
+                    if (id == tag2) {
+                        tx2 = tag.getTargetXDegrees();
+                    }
+                }
+
+                // Fine-tune using the midpoint between the tags
+                boolean bothTagsDetected =
+                        !Double.isNaN(tx1) && !Double.isNaN(tx2);
+
+                if (bothTagsDetected) {
+
+                    double centerTX = (tx1 + tx2) / 2.0;
+
+                    targetAngle += centerTX * LIMELIGHT_TX_GAIN;
+
+                    telemetry.addData("Tag 1 TX", tx1);
+                    telemetry.addData("Tag 2 TX", tx2);
+                    telemetry.addData("Center TX", centerTX);
+
                 }
 
                 // Convert angle to servo position
@@ -121,12 +159,14 @@ public class CompetitionTeleOp extends BaseOpMode {
                         Math.toDegrees(follower.pose().heading())
                 );
 
-                turret.servoPosition(turretServoPosition);
+                if (turretOn) {
+                    turret.servoPosition(turretServoPosition);
+                }
 
-                telemetry.addData("Tag Detected", tagDetected);
+                telemetry.addData("Target Tags", tag1 + ", " + tag2);
+                telemetry.addData("Both Tags Detected", bothTagsDetected);
                 telemetry.addData("Target Angle", targetAngle);
                 telemetry.addData("Servo Position", turretServoPosition);
-
 
             } else {
                 // midpoint = (70.75, 70.75)
