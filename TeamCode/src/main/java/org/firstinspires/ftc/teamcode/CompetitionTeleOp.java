@@ -129,8 +129,9 @@ public class CompetitionTeleOp extends BaseOpMode {
                         getRoughAim(robotx, roboty),
                         Math.toDegrees(follower.pose().heading())
                 );
-
-                turret.servoPosition(turretServoPosition);
+                if(turretOn) {
+                    turret.servoPosition(turretServoPosition);
+                }
             }
 
 
@@ -172,12 +173,16 @@ public class CompetitionTeleOp extends BaseOpMode {
                 turret.setVelocity(0, 0);
             }
 
-
-//            if(gamepad2.right_bumper){
-//               turret.faceForward();
-//            } else if (gamepad2.left_bumper) {
-//                turret.faceBackward();
-//            }
+            if (gamepad2.dpad_left&& turretOn) {
+                turretOn=false;
+            } else if (gamepad2.dpad_right && !turretOn) {
+                turretOn=true;
+            }
+            if(gamepad2.right_bumper && !turretOn){
+               turret.faceForward();
+            } else if (gamepad2.left_bumper && !turretOn) {
+                turret.faceBackward();
+            }
 
             //turretIsFast();
             // Hold Y to launch

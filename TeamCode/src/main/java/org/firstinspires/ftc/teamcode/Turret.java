@@ -17,7 +17,7 @@ public class Turret {
     protected Servo turretServo;
     protected double TURRET_MAX_SPEED_DEG_PER_SEC;
     protected Servo turretServo2;
-    public double SERVO_POSITION_FORWARD = 0.417;
+    public double SERVO_POSITION_FORWARD = 0.44;
     public double SERVO_POSITION_BACKWARD = 1;
     public double LEFT_END_DEGREES = -135;
     public double RIGHT_END_DEGREES = 180;
