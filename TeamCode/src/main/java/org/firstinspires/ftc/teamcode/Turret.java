@@ -31,10 +31,14 @@ public class Turret {
     private boolean turretAtLimit = false;
     private final ElapsedTime turretTimer = new ElapsedTime();
 
-    public double KP = 150;
-    public double KI = 0;
-    public double KD = 5;
-    public double KF = 15;
+    public static double KP_1 = 150;
+    public static double KI_1 = 0;
+    public static double KD_1 = 5;
+    public static double KF_1 = 15;
+    public static double KP_2 = 150;
+    public static double KI_2 = 0;
+    public static double KD_2 = 5;
+    public static double KF_2 = 15;
 
     public Turret(HardwareMap hardwareMap){
         launchMotor1 = hardwareMap.get(DcMotorEx.class, "launch1");
@@ -44,9 +48,9 @@ public class Turret {
         launchMotor1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launchMotor2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launchMotor1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(KP, KI, KD, KF));
+                new PIDFCoefficients(KP_1, KI_1, KD_1, KF_1));
         launchMotor2.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(KP, KI, KD, KF));
+                new PIDFCoefficients(KP_2, KI_2, KD_2, KF_2));
         launchMotor1.setMotorEnable();
         launchMotor2.setMotorEnable();
 
@@ -139,14 +143,52 @@ public class Turret {
         turretServo2.setPosition(position);
     }
     private double lastKP = Double.NaN, lastKI = Double.NaN, lastKD = Double.NaN, lastKF = Double.NaN;
+
+    private double lastKP1 = Double.NaN;
+    private double lastKI1 = Double.NaN;
+    private double lastKD1 = Double.NaN;
+    private double lastKF1 = Double.NaN;
+
+    private double lastKP2 = Double.NaN;
+    private double lastKI2 = Double.NaN;
+    private double lastKD2 = Double.NaN;
+    private double lastKF2 = Double.NaN;
+
     public void updateLauncherPidf() {
-        if (KP != lastKP || KI != lastKI || KD != lastKD || KF != lastKF) {
-            PIDFCoefficients pidf = new PIDFCoefficients(KP, KI, KD, KF);
-            launchMotor1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
-            launchMotor2.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidf);
-            lastKP = KP; lastKI = KI; lastKD = KD; lastKF = KF;
+
+        // Launcher 1
+        if (KP_1 != lastKP1 || KI_1 != lastKI1 ||
+                KD_1 != lastKD1 || KF_1 != lastKF1) {
+
+            PIDFCoefficients pidf1 =
+                    new PIDFCoefficients(KP_1, KI_1, KD_1, KF_1);
+
+            launchMotor1.setPIDFCoefficients(
+                    DcMotor.RunMode.RUN_USING_ENCODER, pidf1);
+
+            lastKP1 = KP_1;
+            lastKI1 = KI_1;
+            lastKD1 = KD_1;
+            lastKF1 = KF_1;
+        }
+
+        // Launcher 2
+        if (KP_2 != lastKP2 || KI_2 != lastKI2 ||
+                KD_2 != lastKD2 || KF_2 != lastKF2) {
+
+            PIDFCoefficients pidf2 =
+                    new PIDFCoefficients(KP_2, KI_2, KD_2, KF_2);
+
+            launchMotor2.setPIDFCoefficients(
+                    DcMotor.RunMode.RUN_USING_ENCODER, pidf2);
+
+            lastKP2 = KP_2;
+            lastKI2 = KI_2;
+            lastKD2 = KD_2;
+            lastKF2 = KF_2;
         }
     }
+
     public double avgSpeed() {
         return (launchMotor2.getVelocity() + launchMotor1.getVelocity())/2.0;
     }

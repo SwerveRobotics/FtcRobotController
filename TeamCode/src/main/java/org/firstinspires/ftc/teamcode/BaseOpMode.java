@@ -404,13 +404,13 @@ abstract public class BaseOpMode extends LinearOpMode {
 //        telemetry.addData("Intake speed", intakeMotor.getVelocity());
 //        telemetry.addData("Transfer speed", transferMotor.getPower());
 //        telemetry.addData("Average Turret Speed", turret.avgSpeed() );
+        telemetry.addData("Launcher 1 PIDF",
+                "P: %.2f I: %.2f D: %.2f F: %.2f",
+                Turret.KP_1, Turret.KI_1, Turret.KD_1, Turret.KF_1);
 
-
-        telemetry.addData("KP: ", KP);
-
-        telemetry.addData("KD: ", KD);
-
-        telemetry.addData("KI: ", KI);
+        telemetry.addData("Launcher 2 PIDF",
+                "P: %.2f I: %.2f D: %.2f F: %.2f",
+                Turret.KP_2, Turret.KI_2, Turret.KD_2, Turret.KF_2);
         telemetry.addData("Turret position", turretServo.getPosition());
         telemetry.addData("Gate Position", (gate.getPosition() == GATE_OPEN) ? "Open" : "Closed");
         telemetry.addData("Goal Position1", getGoalPoint()[0]);
