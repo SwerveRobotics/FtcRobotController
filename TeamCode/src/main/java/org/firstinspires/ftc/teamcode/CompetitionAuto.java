@@ -202,7 +202,8 @@ public class CompetitionAuto extends BaseOpMode {
         return sequential(
                 instant(() -> turret.turnRelative(angle)),
                 //instant(() -> turret.setVelocity(VELOCITY_1, VELOCITY_2)),
-                waitMs(700), // tune this
+                waitMs(1000), // tune this
+                //was 700
                 instant(() -> gate.setPosition(GATE_OPEN)),
                 instant(() -> intakeAndTransfer(true)),
                 waitMs(numBalls * LAUNCH_TIME),
@@ -412,7 +413,7 @@ public class CompetitionAuto extends BaseOpMode {
     public Command autoRoutineShoot() {
         return sequential(
                 spinupLaunch(),
-                waitMs(5000),
+                waitMs(1500),
                 follow(follower, Paths.line(points[0], points[1]).constant(points[1])),
                 shootBalls(4),
                 follow(follower, Paths.line(points[1], points[2]).tangent()),
