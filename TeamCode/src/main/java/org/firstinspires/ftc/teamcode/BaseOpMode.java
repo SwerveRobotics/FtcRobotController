@@ -47,8 +47,8 @@ abstract public class BaseOpMode extends LinearOpMode {
     protected DcMotorEx transferMotor;
     public double BLUE_GOAL_X = 84;
     public double RED_GOAL_X = 58;
-    public double GOAL_Y_HIGH = 96;
-    public double GOAL_Y_LOW = 48;
+    public double GOAL_Y_HIGH = 88;
+    public double GOAL_Y_LOW = 56;
 
     protected Servo gate;
     protected Servo flowerRamp;
@@ -64,8 +64,8 @@ abstract public class BaseOpMode extends LinearOpMode {
     //constants
     public static double LAUNCH_TIME = 1000.0;
     public static double INTAKE_SPEED = 1.0;
-    public static double VELOCITY_1 = 1080;
-    public static double VELOCITY_2 = 970;
+    public static double VELOCITY_1 = 1095;
+    public static double VELOCITY_2 = 995;
     public static double VELOCITY = 1050;
     public static double sotmConstant = .45;
 
@@ -77,7 +77,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double TRANSFER_SPEED = 1.0;//1
     public static double CONSTANTTHINGY = 290;
 
-    public static double RAMP_UP = 0.36;
+    public static double RAMP_UP = 0.4;
 
     public static double RAMP_DOWN = 0.0;
 

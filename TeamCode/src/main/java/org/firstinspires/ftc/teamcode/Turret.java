@@ -21,8 +21,8 @@ public class Turret {
     public double SERVO_POSITION_BACKWARD = 1;
     public double LEFT_END_DEGREES = -135;
     public double RIGHT_END_DEGREES = 180;
-    public double VELOCITY_1 = 950*1.4;
-    public double VELOCITY_2 = 600*1.4;
+    public static double VELOCITY_1 = 950*1.4;
+    public static double VELOCITY_2 = 600*1.4;
     public double TURRET_LEFT_END = 0.0;
     public double TURRET_RIGHT_END = 1.0;
     protected boolean turretAutoAim = true;
@@ -31,14 +31,14 @@ public class Turret {
     private boolean turretAtLimit = false;
     private final ElapsedTime turretTimer = new ElapsedTime();
 
-    public static double KP_1 = 150;
-    public static double KI_1 = 0;
-    public static double KD_1 = 5;
-    public static double KF_1 = 15;
-    public static double KP_2 = 150;
-    public static double KI_2 = 0;
-    public static double KD_2 = 5;
-    public static double KF_2 = 15;
+    public static double KP_1 = 100;
+    public static double KI_1 = 6;
+    public static double KD_1 = 2;
+    public static double KF_1 = 0;
+    public static double KP_2 = 100;
+    public static double KI_2 = 6;
+    public static double KD_2 = 2;
+    public static double KF_2 = 0;
 
     public Turret(HardwareMap hardwareMap){
         launchMotor1 = hardwareMap.get(DcMotorEx.class, "launch1");
