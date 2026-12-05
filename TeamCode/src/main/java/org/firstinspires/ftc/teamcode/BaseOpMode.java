@@ -21,7 +21,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     public static double WHEEL_STOP_SPEED = 0;
     public static double TRANSFER_SPEED = 1200;
-    public static double BALLS_TO_LAUNCH_TIME = 3500;
+    public static double BALLS_TO_LAUNCH_TIME = 2000;
     public static double FOUR_BALLS_TIME = 10000;
     public double [] GATE_VOLTS = {2.61,1.69}; //0.87,0.15
     public double GATE_KP = 0.4;
@@ -31,7 +31,8 @@ abstract public class BaseOpMode extends LinearOpMode {
     double GATE_VOLT_TOLERANCE = 0.05;
 
     double FLOWER_INTAKE_POS_UP = 0;
-    double FLOWER_INTAKE_POS_DOWN = 0.5;
+    double FLOWER_INTAKE_POS_DOWN = 0.49;
+    double FLOWER_INTAKE_POS_WIGGLE = 0.41;
 
     // for auto aim (auto to teleop pose)
     public static double autoEndX = 84;
@@ -68,7 +69,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double upperLauncherSpeed = UPPER_LAUNCHER_SPEED_FAR;
     public static double lowerLauncherSpeed = LOWER_LAUNCHER_SPEED_FAR;
 
-    public static double PARTNER_LAUNCH_TIME= 2000;
+    public static double PARTNER_LAUNCH_TIME= 7000;
     public static double DRIVING_CONTROL_DEADZONE = 0.05;
 
     protected DcMotorEx transferWheelMot;

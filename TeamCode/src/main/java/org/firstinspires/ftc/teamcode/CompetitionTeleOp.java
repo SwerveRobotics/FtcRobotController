@@ -81,6 +81,9 @@ public class CompetitionTeleOp extends BaseOpMode{
             } else if (gamepad2.dpadDownWasPressed()) {
                 rightFIServo.setPosition(FLOWER_INTAKE_POS_DOWN);
                 leftFIServo.setPosition(FLOWER_INTAKE_POS_DOWN);
+            } else if (gamepad2.dpadRightWasPressed()) {
+                rightFIServo.setPosition(FLOWER_INTAKE_POS_WIGGLE);
+                leftFIServo.setPosition(FLOWER_INTAKE_POS_WIGGLE);
             }
 
 
@@ -142,7 +145,7 @@ public class CompetitionTeleOp extends BaseOpMode{
                 follower.follow(autoDriveTo);
             }
 
-            if (gamepad1.aWasPressed()) {
+            if (gamepad1.yWasPressed()) {
                 follower.setPose(new Pose(133.5, 8, 0));
             }
 
@@ -166,7 +169,7 @@ public class CompetitionTeleOp extends BaseOpMode{
                     strafe = -gamepad1.left_stick_x * slowModeMultiplier;
                 }
 
-                if (gamepad1.right_bumper) {
+                if (gamepad1.a) {
 
                     // Auto aim while button is held
                     turn = autoAim(currPose);

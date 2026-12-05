@@ -41,20 +41,22 @@ public class CompetitionAuto extends BaseOpMode{
     private Pose gardenIntakeEnd2 = poseFactory.of(105, 103, 90);
     private Pose gardenIntakeEnd3 = poseFactory.of(126, 133, 0);
     private Pose backUpFromGarden = poseFactory.of(105, 134, 270);
-    private Pose toSecondLaunchPos = poseFactory.of(105, 25, 270);
-    private Pose toSecondLaunchPos2 = poseFactory.of(83, 25, 90);
-    private Pose inSecondLaunchPos = poseFactory.of(80, 10, 90);
+
+    private Pose toSecondLaunchPos = poseFactory.of(120, 92, 0);
+    private Pose toSecondLaunchPos1 = poseFactory.of(105, 25, 270);
+    private Pose toSecondLaunchPos2 = poseFactory.of(85, 25, 90);
+    private Pose inSecondLaunchPos = poseFactory.of(85, 7, 90);
 
 
     private final Pose gardenPoint1 = poseFactory.of(81.75, 116.75, 0);
     private final Pose gardenPoint2 = poseFactory.of(100.4483, 116.7474, 0);
     private final Pose gardenPoint3 = poseFactory.of(125.2332, 134.9275, 65);
-    private final Pose gardenPoint4 = poseFactory.of(140, 132, 65);
+    private final Pose gardenPoint4 = poseFactory.of(146, 132, 65);
 
     private final Pose flower1Point1 = poseFactory.of(81.7228, 120.75, 270);
     private final Pose flower1Point2 = poseFactory.of(117.2298, 120.75, 0);
     private final Pose flower1Point3 = poseFactory.of(117.4976, 92, 0);
-    private final Pose flower1Point4 = poseFactory.of(127.4147, 92, 0);
+    private final Pose flower1Point4 = poseFactory.of(130, 92, 0);
 
 
 
@@ -92,11 +94,16 @@ public class CompetitionAuto extends BaseOpMode{
                 runIntakeAtPower(1.0),
                 runTransferAtPower(0.5),
                 follow(follower, flower1Intake()),
-//                follow(follower, gardenIntake()),
-//                driveForwardForTime(3000, 0.2),
-                runIntakeAtPower(0.0),
-                runTransferAtPower(0.0),
-
+                lowerFI(),
+                follow(follower, forwardIntoFlower1()),
+                wiggleFI(),
+                lowerFI(),
+                wiggleFI(),
+                lowerFI(),
+                wiggleFI(),
+                lowerFI(),
+                follow(follower, backUpFromFlower1()),
+                raiseFI(),
                 follow(follower, toSecondLaunchPos()),
                 launchFourBalls(),
                 follow(follower, launchAndPark())
@@ -277,20 +284,29 @@ public class CompetitionAuto extends BaseOpMode{
     }
 
     public Path flower1Intake() {
-        Path firstline = line(launchAndParkStart_2, flower1Point1).constant(flower1Point1).with(Constants.foresightConfig.maxPathSpeed.at(0.6));
-        Path secondline = line(flower1Point1, flower1Point2).constant(flower1Point2).with(Constants.foresightConfig.maxPathSpeed.at(0.6));
-        Path thirdline = line(flower1Point2, flower1Point3).constant(flower1Point3).with(Constants.foresightConfig.maxPathSpeed.at(0.6));
-        Path fourthline = line(flower1Point3, flower1Point4).constant(flower1Point4).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        Path firstline = line(launchAndParkStart_2, flower1Point1).constant(flower1Point1).with(Constants.foresightConfig.maxPathSpeed.at(1.0));
+        Path secondline = line(flower1Point1, flower1Point2).constant(flower1Point2).with(Constants.foresightConfig.maxPathSpeed.at(1.0));
+        Path thirdline = line(flower1Point2, flower1Point3).constant(flower1Point3).with(Constants.foresightConfig.maxPathSpeed.at(1.0));
         telemetry.addLine("runnign fi1");
-        return path(firstline, secondline, thirdline, fourthline);
+        return path(firstline, secondline, thirdline);
+    }
+    public Path forwardIntoFlower1() {
+        Path fourthline = line(flower1Point3, flower1Point4).constant(flower1Point4).with(Constants.foresightConfig.maxPathSpeed.at(0.7));
+        return path(fourthline);
+    }
+
+    public Path backUpFromFlower1() {
+        Path secondLine = line(flower1Point4, toSecondLaunchPos).constant(toSecondLaunchPos).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        return path(secondLine);
     }
 
     public Path toSecondLaunchPos() {
 //        Path firstLine = line(flower1Point4, flower1Point4).linear(gardenIntakeEnd2, backUpFromGarden).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
-        Path secondLine = line(flower1Point4, toSecondLaunchPos).tangent().with(Constants.foresightConfig.maxPathSpeed.at(0.5));
-        Path thirdLine = line(toSecondLaunchPos, toSecondLaunchPos2).tangent().with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+//        Path secondLine = line(flower1Point4, toSecondLaunchPos).tangent().with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        Path secondLine2 = line(toSecondLaunchPos, toSecondLaunchPos1).tangent().with(Constants.foresightConfig.maxPathSpeed.at(0.5));
+        Path thirdLine = line(toSecondLaunchPos1, toSecondLaunchPos2).tangent().with(Constants.foresightConfig.maxPathSpeed.at(0.5));
         Path fourthLine = line(toSecondLaunchPos2, inSecondLaunchPos).constant(inSecondLaunchPos).with(Constants.foresightConfig.maxPathSpeed.at(0.5));
-        return path(secondLine, thirdLine, fourthLine);
+        return path(secondLine2, thirdLine, fourthLine);
     }
 
     public Path gardenToLaunch() {
@@ -315,6 +331,40 @@ public class CompetitionAuto extends BaseOpMode{
                 // Set intake to power requested
                 instant(() -> transferWheelMot.setPower(transferPower))
                 );
+    }
+
+    public Command lowerFI() {
+        return sequential(
+                instant(() -> leftFIServo.setPosition(FLOWER_INTAKE_POS_DOWN)),
+                instant(() -> rightFIServo.setPosition(FLOWER_INTAKE_POS_DOWN)),
+                instant(() -> intakeMot.setPower(1.0)),
+                instant(() -> transferWheelMot.setVelocity(TRANSFER_SPEED)),
+
+                waitMs(500)
+
+        );
+    }
+
+    public Command raiseFI() {
+        return sequential(
+                instant(() -> leftFIServo.setPosition(FLOWER_INTAKE_POS_UP)),
+                instant(() -> rightFIServo.setPosition(FLOWER_INTAKE_POS_UP)),
+                instant(() -> intakeMot.setPower(0.0)),
+                instant(() -> transferWheelMot.setVelocity(0.0)),
+
+                waitMs(500)
+
+        );
+    }
+
+    public Command wiggleFI() {
+        return sequential(
+                instant(() -> leftFIServo.setPosition(FLOWER_INTAKE_POS_WIGGLE)),
+                instant(() -> rightFIServo.setPosition(FLOWER_INTAKE_POS_WIGGLE)),
+
+                waitMs(500)
+
+        );
     }
     public Command leaveFromWall() {
         return sequential(
@@ -354,23 +404,23 @@ public class CompetitionAuto extends BaseOpMode{
                 instant(() -> transferWheelMot.setVelocity(TRANSFER_SPEED)),
 
                 // Wait for balls to get to launcher
-                waitMs(1500), //TODO: need to decide a constant value
+                waitMs(500), //TODO: need to decide a constant value
 
-                instant(() -> gateServo.setPower(0.3)),
-                waitMs(700),
+                instant(() -> gateServo.setPower(0.5)),
+                waitMs(300),
                 instant(() -> gateServo.setPower(0)),
 
 
                 // Wait for four balls to launch7
-                waitMs(4000),
+                waitMs(3000),
                 //TODO: need a constant for this too to tune later
 
                 // Turn launcher off
                 instant(() -> transferWheelMot.setPower(0.0)),
                 instant(() -> lowerFlywheelMot.setPower(0.0)),
                 instant(() -> upperFlywheelMot.setPower(0.0)),
-                instant(() -> gateServo.setPower(-0.3)),
-                waitMs(700),
+                instant(() -> gateServo.setPower(-0.5)),
+                waitMs(300),
                 instant(() -> gateServo.setPower(0))
 //                instant(() -> gateServo.setPower(0.0)),
 //                instant(() -> gateTarget = 0)
