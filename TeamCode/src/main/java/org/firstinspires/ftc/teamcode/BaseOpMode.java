@@ -77,9 +77,9 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double TRANSFER_SPEED = 1.0;//1
     public static double CONSTANTTHINGY = 290;
 
-    public static double RAMP_UP = 0.4;
+    public static double RAMP_UP = 0.74;
 
-    public static double RAMP_DOWN = 0.0;
+    public static double RAMP_DOWN = 0.34;
 
     //autoaim TODO: tune these values
 
@@ -391,7 +391,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     public void intakeAndTransfer(boolean on) {
         if (on) {
             intakeMotor.setPower(INTAKE_SPEED);
-            transferMotor.setPower(TRANSFER_SPEED);
+            transferMotor.setPower(TRANSFER_SPEED * .5);
         } else {
             intakeMotor.setPower(0);
             transferMotor.setPower(0);

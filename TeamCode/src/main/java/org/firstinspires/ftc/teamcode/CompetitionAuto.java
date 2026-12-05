@@ -145,6 +145,7 @@ public class CompetitionAuto extends BaseOpMode {
 
 
         while (opModeIsActive()) {
+            turret.updateLauncherPidf();
             follower.update();
             if (pinpoint.getDeviceStatus() != GoBildaPinpointDriver.DeviceStatus.READY) {
                 telemetry.addLine("Pinpoint is crazy");
@@ -218,7 +219,7 @@ public class CompetitionAuto extends BaseOpMode {
     public Command spinupLaunch() {
         return sequential(
                 instant(() -> turret.turnRelative(turret.servoPosToAngle(.409))),
-                instant(() -> flowerRamp.setPosition(.36)),
+                instant(() -> flowerRamp.setPosition(RAMP_UP)),
                 instant(() -> turret.setVelocity(VELOCITY_1, VELOCITY_2)));
     }
 
@@ -411,7 +412,7 @@ public class CompetitionAuto extends BaseOpMode {
     public Command autoRoutineShoot() {
         return sequential(
                 spinupLaunch(),
-                waitMs(1500),
+                waitMs(5000),
                 follow(follower, Paths.line(points[0], points[1]).constant(points[1])),
                 shootBalls(4),
                 follow(follower, Paths.line(points[1], points[2]).tangent()),
@@ -432,19 +433,22 @@ public class CompetitionAuto extends BaseOpMode {
 
                 intakeOff(),
                 shootBalls(4),
-                follow(follower, Paths.line(points[6], points[10]).constant(points[10])), //setup for flower
-                flowerIntakeDown(),
-                waitMs(500),
-                intakeOn(),
-                follow(follower, Paths.line(points[10], points[11]).constant(points[11])), //intake from flower
-                waitMs(1000),
-                follow(follower, Paths.line(points[11], points[12]).constant(points[12])),
+                //follow(follower, Paths.line(points[6], points[10]).constant(points[10])), //setup for flower
 
-                follow(follower, Paths.line(points[12], points[13]).constant(points[13])),//go back to launch
-//                intakeOff(),
-//                flowerIntakeUp(),
 
-                shootBalls(4),
+
+                //flowerIntakeDown(),
+                //waitMs(500),
+                //intakeOn(),
+//                follow(follower, Paths.line(points[10], points[11]).constant(points[11])), //intake from flower
+//                waitMs(1000),
+//                follow(follower, Paths.line(points[11], points[12]).constant(points[12])),
+//
+//                follow(follower, Paths.line(points[12], points[13]).constant(points[13])),//go back to launch
+////                intakeOff(),
+////                flowerIntakeUp(),
+//
+//                shootBalls(4),
 
 
                 follow(follower, Paths.line(points[13], points[7]).constant(points[7])) //park

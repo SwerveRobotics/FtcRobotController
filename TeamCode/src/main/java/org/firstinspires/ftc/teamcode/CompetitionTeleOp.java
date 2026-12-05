@@ -210,8 +210,13 @@ public class CompetitionTeleOp extends BaseOpMode {
                 transferMotor.setPower(TRANSFER_SPEED);
                 gate.setPosition(GATE_OPEN);
 
-            }
-            else if (gamepad2.left_stick_y > 0.05) {
+
+                //put the velocity back to normal
+
+
+
+
+            } else if (gamepad2.left_stick_y > 0.05) {
                 intakeMotor.setPower(INTAKE_SPEED);
                 transferMotor.setPower(0);
                 gate.setPosition(GATE_CLOSED);
