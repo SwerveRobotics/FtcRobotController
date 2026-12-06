@@ -205,6 +205,8 @@ public class CompetitionAuto extends BaseOpMode {
                 waitMs(1000), // tune this
                 //was 700
                 instant(() -> gate.setPosition(GATE_OPEN)),
+                //instant(() -> intakeOn()),
+
                 instant(() -> intakeAndTransfer(true)),
                 waitMs(numBalls * LAUNCH_TIME),
                 instant(() -> intakeAndTransfer(false)),//longer wait time for launch
@@ -249,12 +251,12 @@ public class CompetitionAuto extends BaseOpMode {
     }
     public Command flowerIntakeDown() {
         return instant(()-> {
-            flowerRamp.setPosition(0);
+            flowerRamp.setPosition(0.33);
         });
     }
     public Command flowerIntakeUp() {
         return instant(()-> {
-            flowerRamp.setPosition(0.36);
+            flowerRamp.setPosition(0.72);
         });
     }
 
@@ -347,7 +349,7 @@ public class CompetitionAuto extends BaseOpMode {
         shootPose = poseFactory.of(84.1293, 120, 90);
     }
     public Command autoParkingPath() {
-        Pose end = poseFactory.of(126.76431357656855, 36 + parkingBias, 90);
+        Pose end = poseFactory.of(126.76431357656855, 24, 90);
         return sequential(
                 waitMs(waitTimeMs),
                 follow(follower,
@@ -357,9 +359,11 @@ public class CompetitionAuto extends BaseOpMode {
     }
     public Command autoRoutineFlower() {
         return sequential(
+                flowerIntakeDown(),
                 waitMs(waitTimeMs),
+                faceBackward(),
                 follow(follower,Paths.line(points[0], shootPose).constant(points[1])),
-                shootBalls(4),
+                shootBalls(4, 180),
                 follow(follower,Paths.line(shootPose, points[1]).constant(points[1])),
 
 
@@ -370,23 +374,27 @@ public class CompetitionAuto extends BaseOpMode {
                 follow(follower, Paths.line(points[3], points[4]).constant(points[4])),
                 intakeOff(),
                 follow(follower, Paths.line(points[4], points[5]).constant(points[5])),
-                shootBalls(4).raceWith(hold(follower)),
+                flowerIntakeUp(),
+                //shootBalls(4, 180).raceWith(hold(follower)),
                 follow(follower, Paths.line(points[5], points[6]).constant(points[6]))
         );
     }
+    public Command faceBackward(){
+        return instant(()-> turret.faceBackward());
+    }
     public void initializeFlowerPath(Pose[] flowerPoses, PoseFactory poseFactory) {
-        flowerPoses[0] = poseFactory.of(79, 8.5, -90);
-        flowerPoses[1] = poseFactory.of(84.7, 23.3459, -90);
-        flowerPoses[2] = poseFactory.of(94.4916, 17.3314, -90);
-        flowerPoses[3] = poseFactory.of(94.0503, 9.5, -90);
-        flowerPoses[4] = poseFactory.of(94.4916, 17.3314, -90);
-        flowerPoses[5] = poseFactory.of(84.7, 23.3459, -90);
+        flowerPoses[0] = poseFactory.of(79, 7, -90);
+        flowerPoses[1] = poseFactory.of(84.7, 24, -90);
+        flowerPoses[2] = poseFactory.of(94.4916, 22, -90);
+        flowerPoses[3] = poseFactory.of(94.0503, 14, -90);
+        flowerPoses[4] = poseFactory.of(94.4916, 22, -90);
+        flowerPoses[5] = poseFactory.of(84.7, 24, -90);
         flowerPoses[6] = poseFactory.of(129.3126, 36 + parkingBias, -90);
         shootPose = poseFactory.of(79.1085, 24, -90);//always face the back
     }
     public void initializeShootPath(Pose[] shootPoses, PoseFactory poseFactory) {
         shootPoses[0] = poseFactory.of(55, 8, 90);           // start
-        shootPoses[1] = poseFactory.of(60, 24, 90);               // path1
+        shootPoses[1] = poseFactory.of(55, 24, 90);               // path1
         shootPoses[2] = poseFactory.of(29, 13, 0);   // point2
         shootPoses[3] = poseFactory.of(14, 8, 0);
         // point3

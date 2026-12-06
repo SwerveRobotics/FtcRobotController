@@ -40,6 +40,8 @@ public class CompetitionTeleOp extends BaseOpMode {
     private DrivePowers fcPowers;
     private double turretRelative;
     boolean turretOn = true;
+    boolean turretForward = true;
+    boolean lastLeftBumper = false;
 
 
     public static double LIMELIGHT_TX_GAIN = 1.0;
@@ -245,11 +247,29 @@ public class CompetitionTeleOp extends BaseOpMode {
             } else if (gamepad2.dpad_right && !turretOn) {
                 turretOn=true;
             }
-            if(gamepad2.right_bumper && !turretOn){
-               turret.faceForward();
-            } else if (gamepad2.left_bumper && !turretOn) {
-                turret.faceBackward();
+//            if(gamepad2.right_bumper && !turretOn){
+//               turret.faceForward();
+//            } else if (gamepad2.left_bumper && !turretOn) {
+//                t   urret.faceBackward();
+//            }
+            //boolean currentLeftBumper = gamepad2.left_bumper;
+
+//            if (gamepad2.leftBumperWasPressed() && !turretOn) {
+//                    turret.faceForward();
+//            } else {
+//                    turret.faceBackward();
+//            }
+            if (gamepad2.leftBumperWasPressed() && !turretOn) {
+                if (turretForward) {
+                    turret.faceBackward();
+                    turretForward = false;
+                } else {
+                    turret.faceForward();
+                    turretForward = true;
+                }
             }
+
+            //lastLeftBumper = currentLeftBumper;
 
             //turretIsFast();
             // Hold Y to launch
@@ -282,45 +302,7 @@ public class CompetitionTeleOp extends BaseOpMode {
             if (gamepad1.right_bumper) {
                 follower.setPose(new Pose(7.75, 8.5, Math.toRadians(90)));
             }
-            //PSEUDO AUTO AIM USING ODOMETRY
-//
-//            if (gamepad1.x) {
-//                if (chosenAlliance.equals(Alliance.BLUE)) {
-//                    targetX = 84;
-//                } else {
-//                    targetX = 58;
-//                }
-//                if (follower.pose().y() > 70) {
-//                    targetY = 86.5; //not 67
-//                }   else {
-//                    targetY = 54.5;
-//                }
-//                targetHeading = Math.toDegrees(Math.atan2(targetY-follower.pose().y(),targetX - follower.pose().x())); //get angle based on target
-//                turret.turnAbsolute(follower.pose().heading(), targetHeading);
-//            }
-            /*
-            // Press A to turn 30 degrees
-            if (gamepad1.a && !turning) {
-                // Set the target to 30 degrees more the heading in follower rn
 
-                targetHeading = follower.pose().heading() + Math.toRadians(30);
-                turning = true;
-            }
-67
-*/
-
-/*
-            if (gamepad1.right_bumper && autoA            //TODO: Auto Aim :)
-im != null) {
-                amountToTurn = AutoAim().getOffset();
-                telemetry.addData("AutoAim", "ON");
-                telemetry.addData("amountToTurn", amountToTurn);
-            } else {
-                amountToTurn = turn;
-                telemetry.addData("AutoAim", "OFFFF");
-            }
-
- */
 
 
             double headingError = targetHeading - follower.pose().heading();
@@ -336,21 +318,8 @@ im != null) {
                     //turn = Math.max(-0.5, Math.min(0.5, -headingError * 1.5));
                 }
             }
-            //TURRET HEADING
-//            if (Math.abs(gamepad2.right_stick_x) > 0.05) {
-//                if(turretRelative < 0) {
-//                    turretRelative += 360;
-//                }
-//                if (turretRelative > 360) {
-//                    turretRelative -= 360;
-//                }
-//                turretRelative += -7*gamepad2.right_stick_x;
-//                turret.turnRelative(turretRelative);
-//
-//            }
-            //updateTurret(follower.pose().x(), follower.pose().y(), Math.toRadians(follower.pose().heading()));
-            //MOVE ROBOT!!!!!!!!!!!!!
-            //read controller inputs
+
+
             forward = -gamepad1.left_stick_y * doSLOWMODE();
             lateral = -gamepad1.left_stick_x * doSLOWMODE();
             if (!turning) {
