@@ -115,10 +115,10 @@ public class CompetitionTeleOp extends BaseOpMode{
             }
 
             // allows driver to change launch velocity based on position
-            if (gamepad2.dpadUpWasPressed()) {
+            if (gamepad1.dpadUpWasPressed()) {
                 upperLauncherSpeed = UPPER_LAUNCHER_SPEED_FAR;
                 lowerLauncherSpeed = LOWER_LAUNCHER_SPEED_FAR;
-            } else if (gamepad2.dpadDownWasPressed()) {
+            } else if (gamepad1.dpadDownWasPressed()) {
                 upperLauncherSpeed = UPPER_LAUNCHER_SPEED_NEAR;
                 lowerLauncherSpeed = LOWER_LAUNCHER_SPEED_NEAR;
 

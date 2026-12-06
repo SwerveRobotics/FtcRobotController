@@ -16,8 +16,8 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double UPPER_LAUNCHER_SPEED_FAR = 2400;
     public static double LOWER_LAUNCHER_SPEED_FAR = 2000;
 
-    public static double UPPER_LAUNCHER_SPEED_NEAR = 2450;
-    public static double LOWER_LAUNCHER_SPEED_NEAR = 2050;
+    public static double UPPER_LAUNCHER_SPEED_NEAR = 2300;
+    public static double LOWER_LAUNCHER_SPEED_NEAR = 1900;
 
     public static double WHEEL_STOP_SPEED = 0;
     public static double TRANSFER_SPEED = 1200;
@@ -66,8 +66,8 @@ abstract public class BaseOpMode extends LinearOpMode {
 
 
     // for launcher velocity
-    public static double upperLauncherSpeed = UPPER_LAUNCHER_SPEED_FAR;
-    public static double lowerLauncherSpeed = LOWER_LAUNCHER_SPEED_FAR;
+    public static double upperLauncherSpeed = UPPER_LAUNCHER_SPEED_NEAR;
+    public static double lowerLauncherSpeed = LOWER_LAUNCHER_SPEED_NEAR;
 
     public static double PARTNER_LAUNCH_TIME= 7000;
     public static double DRIVING_CONTROL_DEADZONE = 0.05;
