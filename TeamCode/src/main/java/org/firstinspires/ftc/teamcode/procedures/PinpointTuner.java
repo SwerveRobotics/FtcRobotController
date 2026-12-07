@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.procedures;
 
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.drivetrain.Drivetrain;
+import com.pedropathing.localization.Localizer;
 import com.pedropathing.math.Pose;
 import com.pedropathing.revhub.localizers.PinpointConfig;
 import com.pedropathing.revhub.localizers.PinpointLocalizer;
@@ -17,13 +18,20 @@ import java.util.*;
 import java.util.function.Function;
 
 public class PinpointTuner extends Procedure {
+    Function<HardwareMap, Localizer> localizerFunction;
+    Function<HardwareMap, Drivetrain> drivetrainFunction;
     enum PodType {
         SWING_ARM,
         FOUR_BAR,
         CUSTOM
     }
-    public PinpointTuner() {
+    public  PinpointTuner() {
         super("Pinpoint Tuner", "A procedure for tuning the Pinpoint localizer.");
+    }
+    public  PinpointTuner(Function<HardwareMap, Localizer> localizerFunction, Function<HardwareMap, Drivetrain> drivetrainFunction) {
+        super("Pinpoint Tuner", "A procedure for tuning the Pinpoint localizer.");
+        this.localizerFunction = localizerFunction;
+        this.drivetrainFunction = drivetrainFunction;
     }
 
     @Override
@@ -45,7 +53,7 @@ public class PinpointTuner extends Procedure {
         boolean forwardPodReversed = runOpMode(new PinpointForwardDirection(pinpointName.get(), podType.get(), customPodScalar));
         boolean strafePodReversed = runOpMode(new PinpointStrafeDirection(pinpointName.get(), podType.get(), customPodScalar));
 
-        List<Double> offsets = runOpMode(new PinpointOffsets(pinpointName.get(), podType.get(), customPodScalar, forwardPodReversed, strafePodReversed));
+        List<Double> offsets = runOpMode(new PinpointOffsets(pinpointName.get(), podType.get(), customPodScalar, forwardPodReversed, strafePodReversed, drivetrainFunction));
 
         result("name", pinpointName.get());
 
@@ -208,7 +216,7 @@ class PinpointOffsets extends TuningOpMode<List<Double>> {
     private Pose previous = Pose.zero();
     Function<HardwareMap, Drivetrain> drivetrainFunction;
 
-    public PinpointOffsets(String name, PinpointTuner.PodType podType, OptionalDouble customPodScalar, Boolean forwardPodReversed, Boolean strafePodReversed) {
+    public PinpointOffsets(String name, PinpointTuner.PodType podType, OptionalDouble customPodScalar, Boolean forwardPodReversed, Boolean strafePodReversed, Function<HardwareMap, Drivetrain> drivetrainFunction) {
         super("Offsets Identification",
                 "Automatically identifies the offsets for your Pinpoint localizer. \n"
                         + "Spin your robot in place 180 degrees counterclockwise and then stop the Opmode",
@@ -218,6 +226,7 @@ class PinpointOffsets extends TuningOpMode<List<Double>> {
         if (customPodScalar.isPresent()) {
             this.customPodScalar = customPodScalar;
         }
+        this.drivetrainFunction = drivetrainFunction;
         this.forwardPodReversed = forwardPodReversed;
         this.strafePodReversed = strafePodReversed;
     }
@@ -256,7 +265,7 @@ class PinpointOffsets extends TuningOpMode<List<Double>> {
 
         localizer.setPose(Pose.zero());
         DrivePowers power = new DrivePowers(0,0,0.2);
-        while (!isStopRequested() || localizer.pose().heading() >= 180) {
+        while (!isStopRequested() || localizer.pose().heading() >= Math.PI) {
             previous = localizer.pose();
             drivetrain.drive(power, true);
             localizer.update();

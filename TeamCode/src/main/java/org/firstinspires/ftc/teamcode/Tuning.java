@@ -23,7 +23,7 @@ public class Tuning {
     }
     @Tuner
     public static Procedure pinpointTuner() {
-        return new PinpointTuner();
+        return new PinpointTuner((hardwareMap) -> new PinpointLocalizer(hardwareMap, Constants.localizerConfig), (hardwareMap) -> new Mecanum(hardwareMap, Constants.drivetrainConfig));
     }
     @Tuner
     public static Procedure foresightTuner() {
