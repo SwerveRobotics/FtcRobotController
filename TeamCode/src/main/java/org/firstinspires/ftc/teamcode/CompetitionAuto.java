@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.pedropathing.ivy.CommandBuilder;
+import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -259,7 +261,56 @@ public class CompetitionAuto extends BaseOpMode {
             flowerRamp.setPosition(0.72);
         });
     }
+    public Command followTimeout(Follower follower, Path path) {
+        return followTimeout(follower, path, getReasonableTime(path));
+    }
+    public CommandBuilder followTimeout(Follower follower, Path path, double millis) {
+        return new CommandBuilder()
+                .setStart(() -> {
+                    double timeStill;
+                    Pose previous;
+                    double lastTimeMoved;
+                    ElapsedTime timer = new ElapsedTime();
+                    timer.reset();
+                    follower.follow(path);
+                })
+                .setExecute(()-> {
 
+                })
+                .setDone(()-> follower.atParametricEnd()|| timer.milliseconds() > millis);
+    }
+    public double getReasonableTime(Path path) {
+        double millis = (path.curve.length())/
+                (Math.min((Constants.foresightConfig.maxAchievableStrafeVelocity.get()), Constants.foresightConfig.maxAchievableForwardVelocity.get()))
+                * 1300 + 1000;
+        return millis;
+    }
+    public int getRightAngle(double angle, double inWallNormal) {
+        double relativeAngle = angle - inWallNormal;
+        if (relativeAngle < 0) {
+            relativeAngle += 360;
+        }
+        if (relativeAngle > 360) {
+            relativeAngle -= 360;
+        }
+
+        for (int i = 0; i < 4; i++) {
+            if (Math.abs(90*i - relativeAngle) < 15) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    public double getRobotAxis(int rightAngle, boolean rampDown) {
+        if (rightAngle == 0) {
+            return rampDown? 15:10;
+        } else {
+            return 7.25;
+        }
+    }
+    public double getRobotAxis(int rightAngle) {
+        return getRobotAxis(rightAngle, false);
+    }
 
 
     public Command intakeOn() {

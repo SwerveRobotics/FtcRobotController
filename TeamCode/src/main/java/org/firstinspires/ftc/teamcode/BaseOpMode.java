@@ -77,9 +77,9 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double TRANSFER_SPEED = 1.0;//1
     public static double CONSTANTTHINGY = 290;
 
-    public static double RAMP_UP = 0.74;
+    public static double RAMP_UP = 0.91;
 
-    public static double RAMP_DOWN = 0.34;
+    public static double RAMP_DOWN = 0.49;
 
     //autoaim TODO: tune these values
 

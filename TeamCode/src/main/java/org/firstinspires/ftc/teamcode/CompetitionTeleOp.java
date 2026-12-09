@@ -193,7 +193,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                         getRoughAim(robotx, roboty),
                         Math.toDegrees(follower.pose().heading())
                 );
-                if(turretOn) {
+                if (turretOn) {
                     turret.servoPosition(turretServoPosition);
                 }
             }
@@ -297,11 +297,14 @@ public class CompetitionTeleOp extends BaseOpMode {
 
             lastDpadUp = gamepad2.dpad_up;
             if (gamepad1.left_bumper) {
-                follower.setPose(new Pose(7.75, 144-8.5, Math.toRadians(-90)));
+                //follower.setPose(new Pose(7.75, 144-8.5, Math.toRadians(-90)));
+                follower.setPose(new Pose(36, 72, Math.toRadians(-90)));
             }
             if (gamepad1.right_bumper) {
-                follower.setPose(new Pose(7.75, 8.5, Math.toRadians(90)));
+                follower.setPose(new Pose(144-36, 72, Math.toRadians(90)));
+                //follower.setPose(new Pose(7.75, 8.5, Math.toRadians(90)));
             }
+
 
 
 
