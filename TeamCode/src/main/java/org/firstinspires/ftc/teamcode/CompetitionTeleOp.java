@@ -8,6 +8,10 @@ import com.pedropathing.math.Pose;
 
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
+import java.util.List;
 
 @TeleOp(name = "CompetitionTeleOp")
 public class CompetitionTeleOp extends BaseOpMode{
@@ -18,11 +22,28 @@ public class CompetitionTeleOp extends BaseOpMode{
     private Pose autoDriveControl1 = poseFactory.of(0,90,90);
     private Pose autoDriveControl2 = poseFactory.of(20,30,90);
 
+    // PID constants — starting values for testing, limelight stuff
+    private static final double AIM_KP = 0.02;
+    private static final double AIM_KD = 0.001;
+
+    private static final double AIM_TOLERANCE = 1.0;
+    private static final double MAX_AIM_POWER = 0.30;
+
+    private double previousError = 0;
+    private long previousTime = 0;
+    int RED_NEAR_TAG_ID  = 34;
+    int RED_FAR_TAG_ID = 30;
+    int BLUE_FAR_TAG_ID = 38;
+    int  BLUE_NEAR_TAG_ID = 42;
 
     @Override
     public void runOpMode() throws InterruptedException {
         initializeHardware();
+        //limelight initalize - need to create pipeline zero
         follower = Constants.create(hardwareMap);
+        limelight.pipelineSwitch(0);
+        limelight.setPollRateHz(100);
+        limelight.start();
 
         follower.setPose(new Pose(
                 autoEndX,
@@ -172,7 +193,8 @@ public class CompetitionTeleOp extends BaseOpMode{
                 if (gamepad1.a) {
 
                     // Auto aim while button is held
-                    turn = autoAim(currPose);
+                    int targetId = getTargetTagID(currPose);
+                    turn = visionAim(targetId);
 
                 } else {
 
@@ -227,6 +249,98 @@ public class CompetitionTeleOp extends BaseOpMode{
         }
     }
 
+    public double visionAim(int targetID) {
+
+        LLResult result = limelight.getLatestResult();
+
+        if (result == null || !result.isValid()) {
+            telemetry.addData("Vision Aim", "No valid result");
+            return 0;
+        }
+
+        FiducialResult target = findTag(result, targetID);
+
+        if (target == null) {
+            telemetry.addData("Vision Aim", "Target not found");
+            return 0;
+        }
+
+        double error = target.getTargetXDegrees();
+
+        if (Math.abs(error) < AIM_TOLERANCE) {
+            previousError = error;
+            previousTime = System.nanoTime();
+
+            telemetry.addData("Vision Aim", "ALIGNED");
+            return 0;
+        }
+
+        long currentTime = System.nanoTime();
+
+        double dt = (currentTime - previousTime) / 1e9;
+
+        double derivative = 0;
+
+        if (previousTime != 0 && dt > 0) {
+            derivative = (error - previousError) / dt;
+        }
+
+        double turn =
+                AIM_KP * error + AIM_KD * derivative;
+
+        turn = Math.max(
+                -MAX_AIM_POWER,
+                Math.min(MAX_AIM_POWER, turn)
+        );
+
+        previousError = error;
+        previousTime = currentTime;
+
+        telemetry.addData("Target ID", targetID);
+        telemetry.addData("TX Error", error);
+        telemetry.addData("Derivative", derivative);
+        telemetry.addData("Aim Power", turn);
+
+        return turn;
+    }
+    private FiducialResult findTag(LLResult result, int targetID) {
+        if (result == null || !result.isValid()) {
+            return null;
+        }
+        for (FiducialResult tag : result.getFiducialResults()) {
+            if (tag.getFiducialId() == targetID) {
+                return tag;
+            }
+        }
+        return null;
+    }
+
+
+    private int getTargetTagID(Pose currPose) {
+
+        if (currPose.y() < 70.75) {
+            chosenGoal = Goal.NEAR;
+        } else {
+            chosenGoal = Goal.FAR;
+        }
+
+        if (chosenAlliance == Alliance.RED) {
+
+            if (chosenGoal == Goal.NEAR) {
+                return RED_NEAR_TAG_ID;
+            } else {
+                return RED_FAR_TAG_ID;
+            }
+
+        } else {
+
+            if (chosenGoal == Goal.NEAR) {
+                return BLUE_NEAR_TAG_ID;
+            } else {
+                return BLUE_FAR_TAG_ID;
+            }
+        }
+    }
     public double autoAim(Pose currPose) {
         // deciding where to aim
         if (currPose.y() < 70.75) {

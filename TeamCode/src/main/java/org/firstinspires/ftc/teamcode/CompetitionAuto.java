@@ -14,6 +14,9 @@ import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+//limelight imports
+
+
 
 import static com.pedropathing.api.Paths.*;
 
@@ -71,6 +74,7 @@ public class CompetitionAuto extends BaseOpMode{
     private Pose startPos;
 
     private double gateVoltage;
+
     private int gateTarget = -1;
 
     public enum AutoPath {
@@ -124,6 +128,7 @@ public class CompetitionAuto extends BaseOpMode{
     public void runOpMode() throws InterruptedException {
         follower = Constants.create(hardwareMap);
         initializeHardware();
+
 
         //        follower.setPose(leaveAndParkStart_2);
 //        follower.update();

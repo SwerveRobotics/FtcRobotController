@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.AnalogInput;
@@ -85,6 +86,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     protected DcMotorEx FRMotor;
     protected DcMotorEx BLMotor;
     protected DcMotorEx BRMotor;
+    protected Limelight3A limelight;
 
     protected IMU imu;
 
@@ -99,6 +101,7 @@ abstract public class BaseOpMode extends LinearOpMode {
         rightFIServo = hardwareMap.get(Servo.class, "rightFIServo");
 
         gateServo = hardwareMap.get(CRServo.class, "gateServo");
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
         gateServoFeedback = hardwareMap.get(AnalogInput.class, "gateServoFeedback");
 
 
