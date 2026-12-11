@@ -36,14 +36,19 @@ public class CompetitionTeleOp extends BaseOpMode{
     int BLUE_FAR_TAG_ID = 38;
     int  BLUE_NEAR_TAG_ID = 42;
 
+
     @Override
     public void runOpMode() throws InterruptedException {
         initializeHardware();
+        gateServo.setPosition(GATE_CLOSE_POS);
+        leftFIServo.setPosition(FLOWER_INTAKE_POS_UP);
+        rightFIServo.setPosition(FLOWER_INTAKE_POS_UP);
+
         //limelight initalize - need to create pipeline zero
         follower = Constants.create(hardwareMap);
-        limelight.pipelineSwitch(0);
-        limelight.setPollRateHz(100);
-        limelight.start();
+//        limelight.pipelineSwitch(0);
+//        limelight.setPollRateHz(100);
+//        limelight.start();
 
         follower.setPose(new Pose(
                 autoEndX,
@@ -56,12 +61,12 @@ public class CompetitionTeleOp extends BaseOpMode{
         // for imu heading correction on strafing
         double targetHeading = 0;
         boolean wasTurning = false;
-        double kp = 0.03; //TODO tune for pid
+        double kp = 0.03;
         int button_count = 0;
         double servo_pos = 0.0;
 
         // set position to 0 in init
-        gateServo.setPower(GATE_KP * (gateServoFeedback.getVoltage()-GATE_VOLTS[0]));
+//        gateServo.setPower(GATE_KP * (gateServoFeedback.getVoltage()-GATE_VOLTS[0]));
 
 
         while (opModeIsActive()) {
@@ -83,8 +88,11 @@ public class CompetitionTeleOp extends BaseOpMode{
 
             // if intake runs, put gate back in its blocking position
             if (Math.abs(gamepad2.left_stick_y) >= 0.05) {
-                gateIndex = 0;
+                gatePos = GATE_CLOSE_POS;
+//                gateIndex = 0;
             }
+
+            gateServo.setPosition(gatePos);
 
             if (gamepad2.rightBumperWasPressed()) {
                 transferWheelMot.setVelocity(-TRANSFER_SPEED);
@@ -110,25 +118,28 @@ public class CompetitionTeleOp extends BaseOpMode{
 
             if (gamepad2.xWasPressed()) {
                 transferWheelMot.setVelocity(TRANSFER_SPEED);
-                gateIndex++;
-                if (gateIndex >= GATE_VOLTS.length) {
-                    gateIndex = 0;
-                }
+//                gateServo.setPosition(GATE_OPEN_POS);
+                gatePos = GATE_OPEN_POS;
             }
-            double targetVoltage = GATE_VOLTS[gateIndex];
-            double currentVoltage = gateServoFeedback.getVoltage();
-            gateError = currentVoltage - targetVoltage;
+//                gateIndex++;
+//                if (gateIndex >= GATE_VOLTS.length) {
+//                    gateIndex = 0;
+//                }
+//            }
+//            double targetVoltage = GATE_VOLTS[gateIndex];
+//            double currentVoltage = gateServoFeedback.getVoltage();
+//            gateError = currentVoltage - targetVoltage;
 
-            gateServo.setPower(GATE_KP * gateError);
+//            gateServo.setPower(GATE_KP * gateError);
             // current check
 //            if(currentVoltage >= 3.25 || currentVoltage <= 0.04) {
 //                gateServo.setPower(0.0);
 //            }
 
             // prevents gate from being pushed too far and doing a full revolution to get back
-            if(Math.abs(gateError) < GATE_VOLT_TOLERANCE) {
-                gateServo.setPower(0.0);
-            }
+//            if(Math.abs(gateError) < GATE_VOLT_TOLERANCE) {
+////                gateServo.setPower(0.0);
+//            }
 
             if (gamepad2.yWasPressed()) {
                 upperFlywheelMot.setVelocity(upperLauncherSpeed);
@@ -149,6 +160,7 @@ public class CompetitionTeleOp extends BaseOpMode{
                 transferWheelMot.setVelocity(WHEEL_STOP_SPEED);
                 lowerFlywheelMot.setVelocity(WHEEL_STOP_SPEED);
                 upperFlywheelMot.setVelocity(WHEEL_STOP_SPEED);
+                gateServo.setPosition(GATE_CLOSE_POS);
             }
 
             if(gamepad1.leftBumperWasPressed()){
@@ -193,8 +205,9 @@ public class CompetitionTeleOp extends BaseOpMode{
                 if (gamepad1.a) {
 
                     // Auto aim while button is held
-                    int targetId = getTargetTagID(currPose);
-                    turn = visionAim(targetId);
+//                    int targetId = getTargetTagID(currPose);
+//                    turn = visionAim(targetId);
+                    turn = autoAim(currPose);
 
                 } else {
 

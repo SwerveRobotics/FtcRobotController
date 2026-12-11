@@ -97,19 +97,19 @@ public class CompetitionAuto extends BaseOpMode{
                 launchFourBalls(),
                 runIntakeAtPower(1.0),
                 runTransferAtPower(0.5),
-//                follow(follower, flower1Intake()),
-//                lowerFI(),
-//                follow(follower, forwardIntoFlower1()),
-//                wiggleFI(),
-//                lowerFI(),
-//                wiggleFI(),
-//                lowerFI(),
-//                wiggleFI(),
-//                lowerFI(),
-//                follow(follower, backUpFromFlower1()),
-//                raiseFI(),
-//                follow(follower, toSecondLaunchPos()),
-//                launchFourBalls(),
+                follow(follower, flower1Intake()),
+                lowerFI(),
+                follow(follower, forwardIntoFlower1()),
+                wiggleFI(),
+                lowerFI(),
+                wiggleFI(),
+                lowerFI(),
+                wiggleFI(),
+                lowerFI(),
+                follow(follower, backUpFromFlower1()),
+                raiseFI(),
+                follow(follower, toSecondLaunchPos()),
+                launchFourBalls(),
                 follow(follower, launchAndPark())
         );
     }
@@ -128,7 +128,9 @@ public class CompetitionAuto extends BaseOpMode{
     public void runOpMode() throws InterruptedException {
         follower = Constants.create(hardwareMap);
         initializeHardware();
-
+        gateServo.setPosition(GATE_CLOSE_POS);
+        leftFIServo.setPosition(FLOWER_INTAKE_POS_UP);
+        rightFIServo.setPosition(FLOWER_INTAKE_POS_UP);
 
         //        follower.setPose(leaveAndParkStart_2);
 //        follower.update();
@@ -228,24 +230,9 @@ public class CompetitionAuto extends BaseOpMode{
             follower.update();
             Scheduler.execute();
 
-            gateVoltage = gateServoFeedback.getVoltage();
-
-            if (gateTarget != -1) {
-                double error = GATE_VOLTS[gateTarget] - gateServoFeedback.getVoltage();
-                double power = error * GATE_KP;
-
-                if (Math.abs(error) < GATE_VOLT_TOLERANCE) {
-                    gateTarget = -1; // Resets target when gate reaches position
-                    gateServo.setPower(0);
-                } else {
-                    gateServo.setPower(power);
-                }
-            }
-
 //            telemetry.addData("x", follower.pose().x());
 //            telemetry.addData("y", follower.pose().y());
 //            telemetry.addData("heading", follower.pose().heading());
-//            telemetry.addData("gate servo voltage", gateServoFeedback.getVoltage());
 
             if (follower.currentPath() != null) {
 //                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
@@ -411,9 +398,7 @@ public class CompetitionAuto extends BaseOpMode{
                 // Wait for balls to get to launcher
                 waitMs(500), //TODO: need to decide a constant value
 
-                instant(() -> gateServo.setPower(0.5)),
-                waitMs(300),
-                instant(() -> gateServo.setPower(0)),
+                instant(() -> gateServo.setPosition(GATE_OPEN_POS)),
 
 
                 // Wait for four balls to launch7
@@ -424,11 +409,8 @@ public class CompetitionAuto extends BaseOpMode{
                 instant(() -> transferWheelMot.setPower(0.0)),
                 instant(() -> lowerFlywheelMot.setPower(0.0)),
                 instant(() -> upperFlywheelMot.setPower(0.0)),
-                instant(() -> gateServo.setPower(-0.5)),
-                waitMs(300),
-                instant(() -> gateServo.setPower(0))
-//                instant(() -> gateServo.setPower(0.0)),
-//                instant(() -> gateTarget = 0)
+                instant(() -> gateServo.setPosition(GATE_CLOSE_POS)),
+                waitMs(300)
         );
   }
 

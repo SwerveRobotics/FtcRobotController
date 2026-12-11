@@ -24,12 +24,15 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double TRANSFER_SPEED = 1200;
     public static double BALLS_TO_LAUNCH_TIME = 2000;
     public static double FOUR_BALLS_TIME = 10000;
-    public double [] GATE_VOLTS = {2.61,1.69}; //0.87,0.15
-    public double GATE_KP = 0.4;
+//    public double [] GATE_VOLTS = {2.61,1.69}; //0.87,0.15
+//    public double GATE_KP = 0.4;
     double AUTO_AIM_KP = 0.4;
-    public double gateError;
-    public static int gateIndex = 0;
-    double GATE_VOLT_TOLERANCE = 0.05;
+//    public double gateError;
+//    public static int gateIndex = 0;
+
+//    double GATE_VOLT_TOLERANCE = 0.05;
+    double GATE_CLOSE_POS = 0.5;
+    double GATE_OPEN_POS = 0.1;
 
     double FLOWER_INTAKE_POS_UP = 0;
     double FLOWER_INTAKE_POS_DOWN = 0.49;
@@ -69,6 +72,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     // for launcher velocity
     public static double upperLauncherSpeed = UPPER_LAUNCHER_SPEED_NEAR;
     public static double lowerLauncherSpeed = LOWER_LAUNCHER_SPEED_NEAR;
+    public double gatePos = GATE_CLOSE_POS;
 
     public static double PARTNER_LAUNCH_TIME= 7000;
     public static double DRIVING_CONTROL_DEADZONE = 0.05;
@@ -79,8 +83,8 @@ abstract public class BaseOpMode extends LinearOpMode {
     protected DcMotorEx intakeMot;
     protected Servo leftFIServo; //flower intake
     protected Servo rightFIServo; //flower intake
-    protected CRServo gateServo;
-    protected AnalogInput gateServoFeedback;
+    protected Servo gateServo;
+//    protected AnalogInput gateServoFeedback;
 
     protected DcMotorEx FLMotor;
     protected DcMotorEx FRMotor;
@@ -100,9 +104,9 @@ abstract public class BaseOpMode extends LinearOpMode {
         leftFIServo = hardwareMap.get(Servo.class, "leftFIServo");
         rightFIServo = hardwareMap.get(Servo.class, "rightFIServo");
 
-        gateServo = hardwareMap.get(CRServo.class, "gateServo");
-        limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        gateServoFeedback = hardwareMap.get(AnalogInput.class, "gateServoFeedback");
+//        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+//        gateServoFeedback = hardwareMap.get(AnalogInput.class, "gateServoFeedback");
+        gateServo = hardwareMap.get(Servo.class, "gateServo");
 
 
 
@@ -158,7 +162,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
         leftFIServo.setDirection(Servo.Direction.REVERSE);
 
-        gateServo.setDirection(CRServo.Direction.FORWARD);
+        gateServo.setDirection(Servo.Direction.FORWARD);
 
 
     }
