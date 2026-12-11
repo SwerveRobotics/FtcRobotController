@@ -202,13 +202,13 @@ public class CompetitionAuto extends BaseOpMode {
         return sequential(
                 instant(() -> turret.turnRelative(angle)),
                 //instant(() -> turret.setVelocity(VELOCITY_1, VELOCITY_2)),
-                waitMs(1000), // tune this
+                waitMs(3000), // tune this
                 //was 700
                 instant(() -> gate.setPosition(GATE_OPEN)),
                 //instant(() -> intakeOn()),
 
                 instant(() -> intakeAndTransfer(true)),
-                waitMs(numBalls * LAUNCH_TIME),
+                waitMs(750),
                 instant(() -> intakeAndTransfer(false)),//longer wait time for launch
                 instant(() -> gate.setPosition(GATE_CLOSED))
                 //instant(() -> turret.setVelocity(0, 0))
@@ -265,7 +265,6 @@ public class CompetitionAuto extends BaseOpMode {
     public Command intakeOn() {
         return instant(() -> {
             intakeMotor.setPower(INTAKE_SPEED);
-            transferMotor.setPower(TRANSFER_INTAKE_SPEED);
         }).requiring(intakeMotor);
     }
 
@@ -296,6 +295,7 @@ public class CompetitionAuto extends BaseOpMode {
                 follow(follower, Paths.line(points[1], points[2]).constant(points[2])),
                 //moveForward(700),
                 intakeOn(),
+
                 waitMs(700), // time to pick up balls, tune this
                 follow(follower, Paths.line(points[2], points[1]).constant(points[2])),
 
@@ -408,7 +408,7 @@ public class CompetitionAuto extends BaseOpMode {
 
 
         // point4Control1
-        shootPoses[6] = poseFactory.of(55.8442, 117, -90);      // point5
+        shootPoses[6] = poseFactory.of(55.8442, 117, -100);      // point5
         shootPoses[10] = poseFactory.of(48, 120, 90);//flower point
         shootPoses[11] = poseFactory.of(48, 125, 90);
         shootPoses[12] = poseFactory.of(48,117,90);
@@ -419,9 +419,10 @@ public class CompetitionAuto extends BaseOpMode {
     }
 
     public Command autoRoutineShoot() {
+
         return sequential(
                 spinupLaunch(),
-                waitMs(1500),
+                waitMs(1000),
                 follow(follower, Paths.line(points[0], points[1]).constant(points[1])),
                 shootBalls(4),
                 follow(follower, Paths.line(points[1], points[2]).tangent()),
