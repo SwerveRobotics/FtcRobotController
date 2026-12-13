@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode;
 
+import static org.firstinspires.ftc.teamcode.Turret.VELOCITY_1;
+import static org.firstinspires.ftc.teamcode.Turret.VELOCITY_2;
+
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
@@ -161,10 +164,10 @@ public class CompetitionTeleOp extends BaseOpMode {
                     turret.servoPosition(turretServoPosition);
                 }
 
-                telemetry.addData("Target Tags", tag1 + ", " + tag2);
-                telemetry.addData("Both Tags Detected", bothTagsDetected);
-                telemetry.addData("Target Angle", targetAngle);
-                telemetry.addData("Servo Position", turretServoPosition);
+//                telemetry.addData("Target Tags", tag1 + ", " + tag2);
+//                telemetry.addData("Both Tags Detected", bothTagsDetected);
+//                telemetry.addData("Target Angle", targetAngle);
+//                telemetry.addData("Servo Position", turretServoPosition);
 
             } else {
                 double robotx = follower.pose().x();
