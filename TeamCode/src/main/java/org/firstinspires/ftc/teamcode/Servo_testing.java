@@ -29,6 +29,8 @@ public class Servo_testing extends BaseOpMode {
 
             telemetry.addData("Servo 1", turretServo.getPosition());
             telemetry.addData("Servo 2", turretServo2.getPosition());
+            telemetry.addLine();
+            telemetry.addData("Encoder Voltage", servoEncoder.getVoltage());
             telemetry.addData("Position", position);
             telemetry.update();
         }
