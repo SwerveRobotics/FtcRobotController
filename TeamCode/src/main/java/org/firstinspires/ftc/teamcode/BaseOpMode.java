@@ -14,7 +14,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 abstract public class BaseOpMode extends LinearOpMode {
     // Constants
     public static double MOTOR_D_VALUE = 1;
-    public static double UPPER_LAUNCHER_SPEED_FAR = 2400;
+    public static double UPPER_LAUNCHER_SPEED_FAR = 2450;
     public static double LOWER_LAUNCHER_SPEED_FAR = 2000;
 
     public static double UPPER_LAUNCHER_SPEED_NEAR = 2300;
@@ -31,8 +31,8 @@ abstract public class BaseOpMode extends LinearOpMode {
 //    public static int gateIndex = 0;
 
 //    double GATE_VOLT_TOLERANCE = 0.05;
-    double GATE_CLOSE_POS = 0.5;
-    double GATE_OPEN_POS = 0.1;
+    double GATE_CLOSE_POS = 0.6;
+    double GATE_OPEN_POS = 0.25;
 
     double FLOWER_INTAKE_POS_UP = 0;
     double FLOWER_INTAKE_POS_DOWN = 0.49;
@@ -144,10 +144,10 @@ abstract public class BaseOpMode extends LinearOpMode {
         transferWheelMot.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         intakeMot.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        FLMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        FRMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        BLMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        BRMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        FLMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        FRMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        BLMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        BRMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
 
         // Set PID coefficients for flywheel

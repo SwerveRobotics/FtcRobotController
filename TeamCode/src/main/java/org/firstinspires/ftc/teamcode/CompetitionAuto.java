@@ -41,9 +41,6 @@ public class CompetitionAuto extends BaseOpMode{
     private Pose launchAndParkStart_2 = poseFactory.of(84, 134, 270);
     private Pose moveForward = poseFactory.of(84, 114, 90);
     private Pose gardenIntakeEnd = poseFactory.of(126, 114, 90);
-    private Pose gardenIntakeEnd2 = poseFactory.of(105, 103, 90);
-    private Pose gardenIntakeEnd3 = poseFactory.of(126, 133, 0);
-    private Pose backUpFromGarden = poseFactory.of(105, 134, 270);
 
     private Pose toSecondLaunchPos = poseFactory.of(120, 92, 0);
     private Pose toSecondLaunchPos1 = poseFactory.of(105, 25, 270);
@@ -60,6 +57,30 @@ public class CompetitionAuto extends BaseOpMode{
     private final Pose flower1Point2 = poseFactory.of(117.2298, 120.75, 0);
     private final Pose flower1Point3 = poseFactory.of(117.4976, 92, 0);
     private final Pose flower1Point4 = poseFactory.of(130, 92, 0);
+
+    // POINTS for AR LAUNCH AND PARK -- attempt 2
+    // start point = launchAndParkStart_2
+    private final Pose try2FI1BeforeLower = poseFactory.of(128, 94.2399, 0);
+    private final Pose try2FI1BeforeLowerControl = poseFactory.of(100.8579, 93.3177, 0);
+    private final Pose try2FI1 = poseFactory.of(133.796, 94.2399, 0);
+
+    private final Pose try2Launch1Part1BeforeRaise = poseFactory.of(116, 93.3177, 0);
+    private final Pose try2Launch1Part1 = poseFactory.of(111.7864, 19.7061, 90);
+    private final Pose try2Launch1Part1Control = poseFactory.of(105.8706, 98.188, 0);
+    private final Pose try2Launch1Part2 = poseFactory.of(82.3794, 7.8204, 90);
+    private final Pose try2Launch1Part2Control = poseFactory.of(81.8695, 23.8295, 0);
+
+    private final Pose try2FI2Forward = poseFactory.of(82.5559, 29, 90);
+    private final Pose try2FI2Side = poseFactory.of(96.6863, 29, 270);
+    private final Pose try2FI2Pos = poseFactory.of(96.9401, 8.6794, 270);
+
+    private final Pose try2Launch2Part1 = poseFactory.of(96.9746, 29, 270);
+    private final Pose try2Launch2Part2 = poseFactory.of(82.8215, 29, 90);
+    private final Pose try2Launch2Pos = poseFactory.of(81.2344, 8.0692, 90);
+
+    private final Pose try2ParkPos = poseFactory.of(136.2868, 41.9773, -2.2404);
+    private final Pose try2ParkPosControl = poseFactory.of(80.2093, 44.1711, 0);
+
 
 
 
@@ -92,27 +113,58 @@ public class CompetitionAuto extends BaseOpMode{
 
         );
     }
+    // TODO: this is working path
+//    public Command aRlaunchAndPark() {
+//        return sequential(
+//                launchFourBalls(),
+//                runIntakeAtPower(1.0),
+//                runTransferAtPower(0.5),
+////                follow(follower, flower1Intake()),
+////                lowerFI(),
+////                follow(follower, forwardIntoFlower1()),
+////                wiggleFI(),
+////                lowerFI(),
+////                wiggleFI(),
+////                lowerFI(),
+////                wiggleFI(),
+////                lowerFI(),
+////                follow(follower, backUpFromFlower1()),
+////                raiseFI(),
+////                follow(follower, toSecondLaunchPos()),
+////                launchFourBalls(),
+//                follow(follower, launchAndPark())
+//        );
+//    }
+
+    //TODO: this is to replace above path but needs to be tested, will likely run over 30 secs
     public Command aRlaunchAndPark() {
-        return sequential(
-                launchFourBalls(),
-                runIntakeAtPower(1.0),
-                runTransferAtPower(0.5),
-                follow(follower, flower1Intake()),
-                lowerFI(),
-                follow(follower, forwardIntoFlower1()),
-                wiggleFI(),
-                lowerFI(),
-                wiggleFI(),
-                lowerFI(),
-                wiggleFI(),
-                lowerFI(),
-                follow(follower, backUpFromFlower1()),
-                raiseFI(),
-                follow(follower, toSecondLaunchPos()),
-                launchFourBalls(),
-                follow(follower, launchAndPark())
-        );
-    }
+            return sequential(
+                    launchFourBalls(),
+                    follow(follower, toFI1BeforeLower()),
+                    runIntakeAtPower(1.0),
+                    runTransferAtPower(0.5),
+                    lowerFI(),
+                    follow(follower, toFI1AfterLower()),
+                    wiggleFI(),
+                    follow(follower, backUpFromFIBeforeRaise()),
+                    raiseFI(),
+                    follow(follower, toLaunchPos()),
+                    launchFourBalls(),
+                    follow(follower, forwardFromLaunchPos()),
+                    follow(follower, sideFromLaunchPos()),
+                    runIntakeAtPower(1.0),
+                    runTransferAtPower(0.5),
+                    lowerFI(),
+                    follow(follower, toFI2()),
+                    wiggleFI(),
+                    follow(follower, backFromFI2()),
+                    raiseFI(),
+                    follow(follower, sideFromFI2()),
+                    follow(follower, toLaunchPosSecondTime()),
+                    launchFourBalls(),
+                    follow(follower, park())
+            );
+        }
 
     public Command aRHDlaunchAndPark() {
         return sequential(
@@ -310,6 +362,54 @@ public class CompetitionAuto extends BaseOpMode{
         return curve(hDLaunchandParkStart, hDLaunchandParkControl1, hDLaunchandPark).linear(hDLaunchandParkStart, hDLaunchandPark);
     }
 
+    // new launch and park paths w 2 flower intakes -- TODO: need testing!!!
+    public Path toFI1BeforeLower() {
+        return curve(launchAndParkStart_2, try2FI1BeforeLowerControl, try2FI1BeforeLower).tangent().with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+    }
+    //then lower FI
+    public Path toFI1AfterLower() {
+        return line(try2FI1BeforeLower, try2FI1).tangent().with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+    }
+    //then wiggle FI
+    public Path backUpFromFIBeforeRaise() {
+        return line(try2FI1, try2Launch1Part1BeforeRaise).tangent();
+    }
+    //then raise FI
+    public Path toLaunchPos() {
+        Path firstLine = curve(try2Launch1Part1BeforeRaise, try2Launch1Part1, try2Launch1Part1Control).linear(try2Launch1Part1BeforeRaise, try2Launch1Part1);
+        Path secondLine = curve(try2Launch1Part1, try2Launch1Part2, try2Launch1Part2Control).linear(try2Launch1Part1, try2Launch1Part2);
+        return path(firstLine, secondLine);
+    }
+    //then launch4balls
+    public Path forwardFromLaunchPos() {
+        return line(try2Launch1Part2, try2FI2Forward).constant(try2FI2Forward);
+    }
+    public Path sideFromLaunchPos() {
+        return line(try2FI2Forward, try2FI2Side).linear(try2FI2Forward, try2FI2Side);
+    }
+    //then lower FI
+    public Path toFI2() {
+        return line(try2FI2Side, try2FI2Pos).constant(try2FI2Pos);
+    }
+    //then wiggle FI
+    public Path backFromFI2() {
+        return line(try2FI2Pos, try2Launch2Part1).constant(try2Launch2Part1);
+    }
+    //then raise FI
+    public Path sideFromFI2() {
+        return line(try2Launch2Part1, try2Launch2Part2).linear(try2Launch2Part1, try2Launch2Part2);
+    }
+    public Path toLaunchPosSecondTime() {
+        return line(try2Launch2Part2, try2Launch2Pos).constant(try2Launch2Pos);
+    }
+    //then launch four balls
+    public Path park() {
+        return curve(try2Launch2Pos, try2ParkPos, try2ParkPosControl).tangent();
+    }
+
+
+
+
     // Mechanism movement commands (intake and launching)
     public Command runIntakeAtPower(double intakePower) {
         return sequential(
@@ -329,8 +429,8 @@ public class CompetitionAuto extends BaseOpMode{
         return sequential(
                 instant(() -> leftFIServo.setPosition(FLOWER_INTAKE_POS_DOWN)),
                 instant(() -> rightFIServo.setPosition(FLOWER_INTAKE_POS_DOWN)),
-                instant(() -> intakeMot.setPower(1.0)),
-                instant(() -> transferWheelMot.setVelocity(TRANSFER_SPEED)),
+                //instant(() -> intakeMot.setPower(1.0)),
+                //instant(() -> transferWheelMot.setVelocity(TRANSFER_SPEED)),
 
                 waitMs(500)
 
