@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -17,12 +18,15 @@ public class Turret {
     protected Servo turretServo;
     protected double TURRET_MAX_SPEED_DEG_PER_SEC;
     protected Servo turretServo2;
+    protected AnalogInput servoEncoder;
     public double SERVO_POSITION_FORWARD = 0.44;
     public double SERVO_POSITION_BACKWARD = 1;
+    private double TURRET_LEFT_VOLTAGE = 3.03;
+    private double TURRET_RIGHT_VOLTAGE = 0.242;
     public double LEFT_END_DEGREES = -135;
     public double RIGHT_END_DEGREES = 180;
-    public static double VELOCITY_1 = 950*1.4;
-    public static double VELOCITY_2 = 600*1.4;
+    public static double VELOCITY_1 = 1095;
+    public static double VELOCITY_2 = 995;
     public static double targetVel1;
     public static double targetVel2;
     public double TURRET_LEFT_END = 0.0;
@@ -43,6 +47,7 @@ public class Turret {
     public static double KF_2 = 15;
 
     public Turret(HardwareMap hardwareMap){
+        servoEncoder = hardwareMap.get(AnalogInput.class, "servo2");
         launchMotor1 = hardwareMap.get(DcMotorEx.class, "launch1");
         launchMotor2 = hardwareMap.get(DcMotorEx.class, "launch2");
         turretServo = hardwareMap.get(Servo.class, "turretServo");
@@ -212,6 +217,7 @@ public class Turret {
         targetVel2 = velocity2;
     }
     public double getAngle() {
+        double position = (servoEncoder.getVoltage() - TURRET_LEFT_VOLTAGE)/(TURRET_RIGHT_VOLTAGE - TURRET_LEFT_VOLTAGE);
         return servoPosToAngle(turretServo.getPosition());
     }
     public double getVelocity(int id) {

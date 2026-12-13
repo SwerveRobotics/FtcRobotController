@@ -196,7 +196,7 @@ public class CompetitionAuto extends BaseOpMode {
 //        return instant(() -> { if (flowerRamp != null) flowerRamp.setPosition(RAMP_DOWN); });
 //    }
     public Command startUp() {
-        return sequential(instant(() -> turret.setVelocity(VELOCITY, VELOCITY)),
+        return sequential(instant(() -> turret.setVelocity(turret.VELOCITY_1, turret.VELOCITY_2)),
                 instant(() -> turret.turnRelative(.4096)));
     }
 
@@ -225,7 +225,7 @@ public class CompetitionAuto extends BaseOpMode {
         return sequential(
                 instant(() -> turret.turnRelative(turret.servoPosToAngle(.409))),
                 instant(() -> flowerRamp.setPosition(RAMP_UP)),
-                instant(() -> turret.setVelocity(VELOCITY_1, VELOCITY_2)));
+                instant(() -> turret.setVelocity(turret.VELOCITY_1, turret.VELOCITY_2)));
     }
 
     public Command intake(long millis) {
