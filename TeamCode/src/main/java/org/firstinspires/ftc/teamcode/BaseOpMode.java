@@ -9,6 +9,7 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -56,6 +57,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     protected Servo flowerRamp;
     protected GoBildaPinpointDriver pinpoint;
     protected Limelight3A limelight;
+    protected AnalogInput servoEncoder;
     protected Alliance chosenAlliance = Alliance.RED;
     protected Follower follower;
 //67
@@ -66,9 +68,6 @@ abstract public class BaseOpMode extends LinearOpMode {
     //constants
     public static double LAUNCH_TIME = 1000.0;
     public static double INTAKE_SPEED = 1.0;
-    public static double VELOCITY_1 = 1095;
-    public static double VELOCITY_2 = 995;
-    public static double VELOCITY = 1050;
     public static double sotmConstant = .45;
 
     public static double TRANSFER_INTAKE_SPEED = 0.5;
@@ -85,10 +84,6 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     //autoaim TODO: tune these values
 
-    public static double KP = 10;
-    public static double KI = 3;
-    public static double KD = 0;
-    public static double KF = 15;
     protected double limelightAngle = 39.4;
     private static final double[] tagCMOffset = {-16.5, -7, 7, 16.5};
     // For seeing if hive is down or not
@@ -338,6 +333,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     }
 
     public void initializeHardware() {
+        servoEncoder = hardwareMap.get(AnalogInput.class, "servo2");
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         //initializeLimelight();
@@ -372,11 +368,6 @@ abstract public class BaseOpMode extends LinearOpMode {
         launchMotor2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         //transferMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        launchMotor1.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(KP, KI, KD, KF));
-        launchMotor2.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(KP, KI, KD, KF));
-
         //what happens when stopping
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         launchMotor1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
@@ -407,23 +398,17 @@ abstract public class BaseOpMode extends LinearOpMode {
 //        telemetry.addData("Intake speed", intakeMotor.getVelocity());
 //        telemetry.addData("Transfer speed", transferMotor.getPower());
 //        telemetry.addData("Average Turret Speed", turret.avgSpeed() );
-        telemetry.addData("Launcher 1 PIDF",
-                "P: %.2f I: %.2f D: %.2f F: %.2f",
-                Turret.KP_1, Turret.KI_1, Turret.KD_1, Turret.KF_1);
-
-        telemetry.addData("Launcher 2 PIDF",
-                "P: %.2f I: %.2f D: %.2f F: %.2f",
-                Turret.KP_2, Turret.KI_2, Turret.KD_2, Turret.KF_2);
+//        telemetry.addData("Launcher 1 PIDF",
+//                "P: %.2f I: %.2f D: %.2f F: %.2f",
+//                Turret.KP_1, Turret.KI_1, Turret.KD_1, Turret.KF_1);
+//
+//        telemetry.addData("Launcher 2 PIDF",
+//                "P: %.2f I: %.2f D: %.2f F: %.2f",
+//                Turret.KP_2, Turret.KI_2, Turret.KD_2, Turret.KF_2);
         telemetry.addData("Turret position", turretServo.getPosition());
-        telemetry.addData("Gate Position", (gate.getPosition() == GATE_OPEN) ? "Open" : "Closed");
-        telemetry.addData("Goal Position1", getGoalPoint()[0]);
-        telemetry.addData("Goal Position2", getGoalPoint()[1]);
-        telemetry.addData("goal heading", getRoughAim(follower.pose().x(), follower.pose().y()));
-        telemetry.addLine();
-        telemetry.addData("target velocity", VELOCITY);
-        telemetry.addData("launch Motor 1: ", launchMotor1.getVelocity());
-
-        telemetry.addData("launch Motor 2: ", launchMotor2.getVelocity());
+//        telemetry.addData("Gate Position", (gate.getPosition() == GATE_OPEN) ? "Open" : "Closed");
+        telemetry.addData("launch1speed", launchMotor1.getVelocity());
+        telemetry.addData("launch2speed", launchMotor2.getVelocity());
         //telemetry.addData("Ramp Position",flowerRamp.getPosition() == RAMP_UP ? "Up":"Down");
         //telemetry.addData("Is Hive Scorable", IS_HIVE_SCORABLE());
     }

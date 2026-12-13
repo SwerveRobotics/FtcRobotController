@@ -77,17 +77,13 @@ public class CompetitionTeleOp extends BaseOpMode {
         }
 
         while (opModeIsActive()) {
-            turret.updateLauncherPidf();
-
             if (follower.pose().y() > 72) {
                 upCell = UpCell.AUDIENCE;
             }
             else {
                 upCell = UpCell.SCORING_TABLE;
             }
-
             LLResult result = limelight.getLatestResult();
-
             if (result != null && result.isValid() && !sotm) {
 
                 // Normal odometry-based rough aiming
@@ -243,7 +239,7 @@ public class CompetitionTeleOp extends BaseOpMode {
 //            if(gamepad2.right_bumper && !turretOn){
 //               turret.faceForward();
 //            } else if (gamepad2.left_bumper && !turretOn) {
-//                t   urret.faceBackward();
+//                turret.faceBackward();
 //            }
             //boolean currentLeftBumper = gamepad2.left_bumper;
 
@@ -262,7 +258,6 @@ public class CompetitionTeleOp extends BaseOpMode {
                 }
             }
 
-            //lastLeftBumper = currentLeftBumper;
 
             //turretIsFast();
             // Hold Y to launch
@@ -271,22 +266,12 @@ public class CompetitionTeleOp extends BaseOpMode {
             // Flower intake up and down controls
 
             if (gamepad2.dpad_down) {
-                flowerRamp.getController().pwmEnable();
                 flowerRamp.setPosition(RAMP_DOWN);
-                rampMoving = false;
             }
 
             if (gamepad2.dpad_up && !lastDpadUp) {
-                flowerRamp.getController().pwmEnable();
                 flowerRamp.setPosition(RAMP_UP);
-                timer.reset();//
-                rampMoving = true;
             }
-//            if (rampMoving && timer.milliseconds() >= 700) {
-//                flowerRamp.getController().pwmDisable();
-//                telemetry.addLine("DISABLEDDDD");
-//                rampMoving = false;
-//            }
 
             lastDpadUp = gamepad2.dpad_up;
             if (gamepad1.left_bumper) {
@@ -303,24 +288,11 @@ public class CompetitionTeleOp extends BaseOpMode {
 
             double headingError = targetHeading - follower.pose().heading();
 
-            if (turning) {
-                // Stop the  turn when the robot is around 2 degrees of the target(which is 30 degrees)
-                if (Math.abs(headingError) < 2) {
-                    turning = false;
-                    turn = 0;
-                } else {
-                    // Calculate turn power based on heading error, limiting it between -0.5 and 0.5
-                    turn = Math.max(-0.5, Math.min(0.5, headingError * 1.5));
-                    //turn = Math.max(-0.5, Math.min(0.5, -headingError * 1.5));
-                }
-            }
 
 
             forward = -gamepad1.left_stick_y * doSLOWMODE();
             lateral = -gamepad1.left_stick_x * doSLOWMODE();
-            if (!turning) {
                 turn = -gamepad1.right_stick_x * doSLOWMODE();
-            }
 
             if (gamepad1.yWasPressed()) {
                 fieldCentric = !fieldCentric;
