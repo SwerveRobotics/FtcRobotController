@@ -409,6 +409,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 //        telemetry.addData("Gate Position", (gate.getPosition() == GATE_OPEN) ? "Open" : "Closed");
         telemetry.addData("launch1speed", launchMotor1.getVelocity());
         telemetry.addData("launch2speed", launchMotor2.getVelocity());
+        telemetry.addData("Encoder Voltage", servoEncoder.getVoltage());
         //telemetry.addData("Ramp Position",flowerRamp.getPosition() == RAMP_UP ? "Up":"Down");
         //telemetry.addData("Is Hive Scorable", IS_HIVE_SCORABLE());
     }
