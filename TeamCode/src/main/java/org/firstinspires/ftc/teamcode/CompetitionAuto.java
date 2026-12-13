@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.loonybot.sidekick.Sk;
 import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
@@ -150,6 +151,7 @@ public class CompetitionAuto extends BaseOpMode {
             turret.updateLauncherPidf();
             follower.update();
             if (pinpoint.getDeviceStatus() != GoBildaPinpointDriver.DeviceStatus.READY) {
+                Sk.note("Pinpoint is crazy");
                 telemetry.addLine("Pinpoint is crazy");
                 follower.stop();
             }
@@ -459,7 +461,7 @@ public class CompetitionAuto extends BaseOpMode {
 
 
         // point4Control1
-        shootPoses[6] = poseFactory.of(55.8442, 117, -100);      // point5
+        shootPoses[6] = poseFactory.of(55.8442, 117, -90);      // point5
         shootPoses[10] = poseFactory.of(48, 120, 90);//flower point
         shootPoses[11] = poseFactory.of(48, 125, 90);
         shootPoses[12] = poseFactory.of(48,117,90);
@@ -473,7 +475,7 @@ public class CompetitionAuto extends BaseOpMode {
 
         return sequential(
                 spinupLaunch(),
-                waitMs(1000),
+                waitMs(1500),
                 follow(follower, Paths.line(points[0], points[1]).constant(points[1])),
                 shootBalls(4),
                 follow(follower, Paths.line(points[1], points[2]).tangent()),
