@@ -34,11 +34,11 @@ public class Turret {
     public static double KP_1 = 100;
     public static double KI_1 = 6;
     public static double KD_1 = 2;
-    public static double KF_1 = 0;
+    public static double KF_1 = 15;
     public static double KP_2 = 100;
     public static double KI_2 = 6;
     public static double KD_2 = 2;
-    public static double KF_2 = 0;
+    public static double KF_2 = 15;
 
     public Turret(HardwareMap hardwareMap){
         launchMotor1 = hardwareMap.get(DcMotorEx.class, "launch1");

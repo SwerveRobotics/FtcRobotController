@@ -27,6 +27,8 @@ import java.util.Set;
 
 @Config
 abstract public class BaseOpMode extends LinearOpMode {
+//    public double getRoughAim(double poseX, double poseY, List<Integer> allianceTags);
+
     public enum Alliance {
         RED,
         BLUE
@@ -215,6 +217,7 @@ abstract public class BaseOpMode extends LinearOpMode {
             }
             if (!foundScorableTarget) {
                 telemetry.addData("status", "Target Not Found");
+                return false;
             }
             return foundScorableTarget;
         } else {
