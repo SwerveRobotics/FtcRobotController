@@ -23,6 +23,8 @@ public class Turret {
     public double RIGHT_END_DEGREES = 180;
     public static double VELOCITY_1 = 950*1.4;
     public static double VELOCITY_2 = 600*1.4;
+    public static double targetVel1;
+    public static double targetVel2;
     public double TURRET_LEFT_END = 0.0;
     public double TURRET_RIGHT_END = 1.0;
     protected boolean turretAutoAim = true;
@@ -194,8 +196,8 @@ public class Turret {
     }
     public boolean isFast () {
         if (VELOCITY_1 <= 0 || VELOCITY_2 <= 0) return false;
-        return launchMotor1.getVelocity() > 0.95 * VELOCITY_1
-                && launchMotor2.getVelocity() > 0.95 * VELOCITY_2;
+        return launchMotor1.getVelocity() > 0.95 * targetVel1
+                && launchMotor2.getVelocity() > 0.95 * targetVel2;
     }
     public void faceForward() {
         servoPosition(SERVO_POSITION_FORWARD);
@@ -206,6 +208,8 @@ public class Turret {
     public void setVelocity(double velocity1, double velocity2) {
         launchMotor1.setVelocity(velocity1);
         launchMotor2.setVelocity(velocity2);
+        targetVel1 = velocity1;
+        targetVel2 = velocity2;
     }
     public double getAngle() {
         return servoPosToAngle(turretServo.getPosition());
