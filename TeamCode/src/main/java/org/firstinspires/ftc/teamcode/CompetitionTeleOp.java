@@ -30,7 +30,7 @@ public class CompetitionTeleOp extends BaseOpMode {
     double targetY;
     Pose targetPose;
     boolean fieldCentric = false;
-    boolean sotm = false;
+    boolean sotm = true;
     double forward;
     double lateral;
     double turn;
@@ -84,7 +84,7 @@ public class CompetitionTeleOp extends BaseOpMode {
             }
             else {
                 upCell = UpCell.SCORING_TABLE;
-        }
+            }
 
             LLResult result = limelight.getLatestResult();
 
@@ -171,15 +171,8 @@ public class CompetitionTeleOp extends BaseOpMode {
                 telemetry.addData("Servo Position", turretServoPosition);
 
             } else {
-                // midpoint = (70.75, 70.75)
-                follower.pose().x();
-                follower.pose().y();
-                double xToOrigin = follower.pose().x() - 72;
-                double yToOrigin = follower.pose().y() - 72;
                 double robotx = follower.pose().x();
                 double roboty = follower.pose().y();
-                double angleInRadian = Math.atan2(yToOrigin, xToOrigin);
-                double convertRadiansIntoDegrees = Math.toDegrees(angleInRadian);
                 Velocity velocity = follower.velocity();
                 double xVelocity = velocity.vx;
                 double yVelocity = velocity.vy;

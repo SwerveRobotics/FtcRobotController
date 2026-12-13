@@ -51,7 +51,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     public double RED_GOAL_X = 58;
     public double GOAL_Y_HIGH = 88;
     public double GOAL_Y_LOW = 56;
-
+    public double LAUNCH_ANGLE_HORIZON_DEGREES = 75;
     protected Servo gate;
     protected Servo flowerRamp;
     protected GoBildaPinpointDriver pinpoint;
@@ -331,9 +331,9 @@ abstract public class BaseOpMode extends LinearOpMode {
 
         return (degrees + 125.084) / CONSTANTTHINGY;
     }
-    protected double getLaunchSpeedCoefficient(double horizontalDistance) {
+    protected double getLaunchSpeedRatio(double horizontalDistance) {
         double ratio = horizontalDistance/16;
-        double tan = Math.tan(Math.toRadians(60));
+        double tan = Math.tan(Math.toRadians(LAUNCH_ANGLE_HORIZON_DEGREES));
         return ratio * Math.sqrt((horizontalDistance * tan - 57)/(16*tan - 57));
     }
 
