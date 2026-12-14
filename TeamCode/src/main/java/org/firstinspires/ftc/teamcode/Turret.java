@@ -21,8 +21,8 @@ public class Turret {
     public double SERVO_POSITION_BACKWARD = 1;
     public double LEFT_END_DEGREES = -135;
     public double RIGHT_END_DEGREES = 180;
-    public static double VELOCITY_1 = 950*1.4;
-    public static double VELOCITY_2 = 600*1.4;
+    public static double VELOCITY_1 = 1095;
+    public static double VELOCITY_2 = 995;
     public static double targetVel1;
     public static double targetVel2;
     public double TURRET_LEFT_END = 0.0;

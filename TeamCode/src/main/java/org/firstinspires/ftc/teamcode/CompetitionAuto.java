@@ -205,7 +205,7 @@ public class CompetitionAuto extends BaseOpMode {
     public Command shootBalls(int numBalls, double angle) {
         return sequential(
                 instant(() -> turret.turnRelative(angle)),
-                //instant(() -> turret.setVelocity(VELOCITY_1, VELOCITY_2)),
+                instant(() -> turret.setVelocity(turret.VELOCITY_1, turret.VELOCITY_2)),
                 waitMs(3000), // tune this
                 //was 700
                 instant(() -> gate.setPosition(GATE_OPEN)),
@@ -214,8 +214,8 @@ public class CompetitionAuto extends BaseOpMode {
                 instant(() -> intakeAndTransfer(true)),
                 waitMs(750),
                 instant(() -> intakeAndTransfer(false)),//longer wait time for launch
-                instant(() -> gate.setPosition(GATE_CLOSED))
-                //instant(() -> turret.setVelocity(0, 0))
+                instant(() -> gate.setPosition(GATE_CLOSED)),
+                instant(() -> turret.setVelocity(0, 0))
         );
     }
 
@@ -485,7 +485,8 @@ public class CompetitionAuto extends BaseOpMode {
 
                 follow(follower, Paths.line(points[2], points[3])
                                 .constant(points[3])
-                        // // 50% of max speed
+                                .with(Constants.foresightConfig.maxPathSpeed.at(0.25))
+                        //50% of max speed
                 ),
 
                 follow(follower, Paths.curve(points[3], points[8], points[9], points[4]).tangent().with(Constants.foresightConfig.maxPathSpeed.at(1.0))
@@ -515,6 +516,7 @@ public class CompetitionAuto extends BaseOpMode {
 
 
                 follow(follower, Paths.line(points[13], points[7]).constant(points[7])) //park
+
         );
     }
 }
