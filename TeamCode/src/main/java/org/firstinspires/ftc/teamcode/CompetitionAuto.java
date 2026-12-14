@@ -214,8 +214,8 @@ public class CompetitionAuto extends BaseOpMode {
                 instant(() -> intakeAndTransfer(true)),
                 waitMs(750),
                 instant(() -> intakeAndTransfer(false)),//longer wait time for launch
-                instant(() -> gate.setPosition(GATE_CLOSED))
-                //instant(() -> turret.setVelocity(0, 0))
+                instant(() -> gate.setPosition(GATE_CLOSED)),
+                instant(() -> turret.setVelocity(0, 0))
         );
     }
 
