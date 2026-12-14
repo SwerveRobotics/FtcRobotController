@@ -9,6 +9,7 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.hardware.rev.RevBlinkinLedDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -62,6 +63,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     protected Alliance chosenAlliance = Alliance.RED;
     protected Follower follower;
+    protected RevBlinkinLedDriver light;
 //67
 
     protected UpCell upCell = UpCell.AUDIENCE; //which cell is up, step 1 sets this
@@ -356,6 +358,8 @@ abstract public class BaseOpMode extends LinearOpMode {
         //limelight camera
 
         limelight = hardwareMap.get(Limelight3A.class, "Ethernet Device");
+        light = hardwareMap.get(RevBlinkinLedDriver.class, "light");
+        light.setPattern(RevBlinkinLedDriver.BlinkinPattern.BEATS_PER_MINUTE_PARTY_PALETTE);
 
         //set motors to be energized
         intakeMotor.setMotorEnable();

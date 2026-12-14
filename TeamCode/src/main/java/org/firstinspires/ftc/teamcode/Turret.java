@@ -218,7 +218,7 @@ public class Turret {
     }
     public double getAngle() {
         double position = (servoEncoder.getVoltage() - TURRET_LEFT_VOLTAGE)/(TURRET_RIGHT_VOLTAGE - TURRET_LEFT_VOLTAGE);
-        return servoPosToAngle(turretServo.getPosition());
+        return servoPosToAngle(position);
     }
     public double getVelocity(int id) {
         switch (id) {
