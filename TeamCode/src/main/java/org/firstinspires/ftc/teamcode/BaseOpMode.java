@@ -8,6 +8,8 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.hardware.rev.RevBlinkinLedDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -48,6 +50,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     protected Servo turretServo2;
     protected DcMotorEx intakeMotor;
     protected DcMotorEx transferMotor;
+    protected AnalogInput servoEncoder;
     public double BLUE_GOAL_X = 84;
     public double RED_GOAL_X = 58;
     public double GOAL_Y_HIGH = 88;
@@ -57,9 +60,10 @@ abstract public class BaseOpMode extends LinearOpMode {
     protected Servo flowerRamp;
     protected GoBildaPinpointDriver pinpoint;
     protected Limelight3A limelight;
-    protected AnalogInput servoEncoder;
+
     protected Alliance chosenAlliance = Alliance.RED;
     protected Follower follower;
+    protected RevBlinkinLedDriver light;
 //67
 
     protected UpCell upCell = UpCell.AUDIENCE; //which cell is up, step 1 sets this
@@ -354,6 +358,8 @@ abstract public class BaseOpMode extends LinearOpMode {
         //limelight camera
 
         limelight = hardwareMap.get(Limelight3A.class, "Ethernet Device");
+        light = hardwareMap.get(RevBlinkinLedDriver.class, "light");
+        light.setPattern(RevBlinkinLedDriver.BlinkinPattern.BEATS_PER_MINUTE_PARTY_PALETTE);
 
         //set motors to be energized
         intakeMotor.setMotorEnable();
@@ -379,6 +385,9 @@ abstract public class BaseOpMode extends LinearOpMode {
         transferMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         launchMotor1.setDirection(DcMotorSimple.Direction.REVERSE);
         launchMotor2.setDirection(DcMotorSimple.Direction.FORWARD);
+        for (LynxModule module: hardwareMap.getAll(LynxModule.class)) { //caches reads to keep loop fast
+            module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+        }
     }
 
     //remembers what we last sent to the hub so we only resend when a value changes

@@ -229,7 +229,7 @@ public class CompetitionTeleOp extends BaseOpMode {
             //launching controls
 
             if (gamepad2.rightTriggerWasPressed()) {
-                turret.setVelocity(VELOCITY_1, VELOCITY_2);
+                turret.setVelocity(turret.VELOCITY_1, turret.VELOCITY_2);
             } else if (gamepad2.left_trigger_pressed) {
                 turret.setVelocity(0, 0);
             }
@@ -315,6 +315,7 @@ public class CompetitionTeleOp extends BaseOpMode {
             follower.update();
             printTelemetry();
             //add telemetry on driver station X, Y, Heading follower.pose.getheading .getY  .getX
+            telemetry.addData("KF: ", turret.KF_1);
             telemetry.addData("Field-centric drive: ", fieldCentric);
             telemetry.addData("FC correction angle: ", fieldCentricCorrectionFactor);
             telemetry.addData("Turret Target heading", turretRelative);
