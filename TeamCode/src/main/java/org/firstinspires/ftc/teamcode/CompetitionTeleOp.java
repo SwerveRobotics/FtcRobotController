@@ -58,17 +58,6 @@ public class CompetitionTeleOp extends BaseOpMode{
 
         waitForStart();
 
-        // for imu heading correction on strafing
-        double targetHeading = 0;
-        boolean wasTurning = false;
-        double kp = 0.03;
-        int button_count = 0;
-        double servo_pos = 0.0;
-
-        // set position to 0 in init
-//        gateServo.setPower(GATE_KP * (gateServoFeedback.getVoltage()-GATE_VOLTS[0]));
-
-
         while (opModeIsActive()) {
 //            telemetry.addData("x", follower.pose().x());
 //            telemetry.addData("y", follower.pose().y());
@@ -89,7 +78,6 @@ public class CompetitionTeleOp extends BaseOpMode{
             // if intake runs, put gate back in its blocking position
             if (Math.abs(gamepad2.left_stick_y) >= 0.05) {
                 gatePos = GATE_CLOSE_POS;
-//                gateIndex = 0;
             }
 
             gateServo.setPosition(gatePos);
@@ -118,28 +106,8 @@ public class CompetitionTeleOp extends BaseOpMode{
 
             if (gamepad2.xWasPressed()) {
                 transferWheelMot.setVelocity(TRANSFER_SPEED);
-//                gateServo.setPosition(GATE_OPEN_POS);
                 gatePos = GATE_OPEN_POS;
             }
-//                gateIndex++;
-//                if (gateIndex >= GATE_VOLTS.length) {
-//                    gateIndex = 0;
-//                }
-//            }
-//            double targetVoltage = GATE_VOLTS[gateIndex];
-//            double currentVoltage = gateServoFeedback.getVoltage();
-//            gateError = currentVoltage - targetVoltage;
-
-//            gateServo.setPower(GATE_KP * gateError);
-            // current check
-//            if(currentVoltage >= 3.25 || currentVoltage <= 0.04) {
-//                gateServo.setPower(0.0);
-//            }
-
-            // prevents gate from being pushed too far and doing a full revolution to get back
-//            if(Math.abs(gateError) < GATE_VOLT_TOLERANCE) {
-////                gateServo.setPower(0.0);
-//            }
 
             if (gamepad2.yWasPressed()) {
                 upperFlywheelMot.setVelocity(upperLauncherSpeed);
@@ -160,7 +128,7 @@ public class CompetitionTeleOp extends BaseOpMode{
                 transferWheelMot.setVelocity(WHEEL_STOP_SPEED);
                 lowerFlywheelMot.setVelocity(WHEEL_STOP_SPEED);
                 upperFlywheelMot.setVelocity(WHEEL_STOP_SPEED);
-                gateServo.setPosition(GATE_CLOSE_POS);
+                gatePos = GATE_CLOSE_POS;
             }
 
             if(gamepad1.leftBumperWasPressed()){
@@ -216,13 +184,9 @@ public class CompetitionTeleOp extends BaseOpMode{
                 }
 
 
-//                telemetry.addData("turn: ", turn );
-//                telemetry.addData("lower flywheel motor: ", lowerFlywheelMot.getVelocity());
-//                telemetry.addData("upper flywheel motor: ", upperFlywheelMot.getVelocity());
-//                telemetry.addData("gate servo fb: ", gateServoFeedback.getVoltage());
-//                telemetry.addData("Gate Target", targetVoltage);
-//                telemetry.addData("Gate Current", currentVoltage);
-//                telemetry.addData("Gate Index", gateIndex);
+                telemetry.addData("lower flywheel motor: ", lowerFlywheelMot.getVelocity());
+                telemetry.addData("upper flywheel motor: ", upperFlywheelMot.getVelocity());
+                telemetry.addData("Gate Pos", gateServo.getPosition());
                 telemetry.addData("drive:", drive);
                 telemetry.addData("strafe:", strafe);
                 telemetry.addData("turn:", turn);

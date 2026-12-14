@@ -24,13 +24,8 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double TRANSFER_SPEED = 1200;
     public static double BALLS_TO_LAUNCH_TIME = 2000;
     public static double FOUR_BALLS_TIME = 10000;
-//    public double [] GATE_VOLTS = {2.61,1.69}; //0.87,0.15
-//    public double GATE_KP = 0.4;
     double AUTO_AIM_KP = 0.4;
-//    public double gateError;
-//    public static int gateIndex = 0;
 
-//    double GATE_VOLT_TOLERANCE = 0.05;
     double GATE_CLOSE_POS = 0.6;
     double GATE_OPEN_POS = 0.25;
 
@@ -84,7 +79,6 @@ abstract public class BaseOpMode extends LinearOpMode {
     protected Servo leftFIServo; //flower intake
     protected Servo rightFIServo; //flower intake
     protected Servo gateServo;
-//    protected AnalogInput gateServoFeedback;
 
     protected DcMotorEx FLMotor;
     protected DcMotorEx FRMotor;
@@ -105,7 +99,6 @@ abstract public class BaseOpMode extends LinearOpMode {
         rightFIServo = hardwareMap.get(Servo.class, "rightFIServo");
 
 //        limelight = hardwareMap.get(Limelight3A.class, "limelight");
-//        gateServoFeedback = hardwareMap.get(AnalogInput.class, "gateServoFeedback");
         gateServo = hardwareMap.get(Servo.class, "gateServo");
 
 
