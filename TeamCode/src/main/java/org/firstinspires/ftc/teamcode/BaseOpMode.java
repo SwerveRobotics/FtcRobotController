@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.acmerobotics.dashboard.config.Config;
 //import com.google.blocks.ftcrobotcontroller.runtime.HardwareAccess;
 //import com.google.blocks.ftcrobotcontroller.runtime.Limelight3AAccess;
+import com.loonybot.sidekick.Sidekick;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
@@ -36,12 +37,18 @@ abstract public class BaseOpMode extends LinearOpMode {
         RED,
         BLUE
     }
+    public enum SpeedMode{
+        COMP,
+        DEBUG
+    }
 
     public enum UpCell {
         AUDIENCE,
         SCORING_TABLE,
         UNKNOWN
     }
+    protected Sidekick sk = new Sidekick();
+    protected SpeedMode speed;
 
     //motors;
     protected DcMotorEx launchMotor1;
@@ -97,6 +104,8 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     public final List<Integer> RED_LIST = List.of(30, 31, 32, 33, 34, 35, 36, 37);
     public final List<Integer> BLUE_LIST = List.of(38, 39, 40, 41, 42, 43, 44, 45);
+    protected int loops;
+    protected int telemetryPeriod = 50;
     protected Position rotatePitch(Position p, double angleDegrees) {
         double angleRadians = Math.toRadians(angleDegrees);
         double x = p.x;

@@ -17,6 +17,12 @@ import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
 
+import org.firstinspires.ftc.teamcode.menu.MenuFinishedButton;
+import org.firstinspires.ftc.teamcode.menu.MenuHeader;
+import org.firstinspires.ftc.teamcode.menu.MenuInput;
+import org.firstinspires.ftc.teamcode.menu.MenuSlider;
+import org.firstinspires.ftc.teamcode.menu.TextMenu;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -68,7 +74,30 @@ public class CompetitionTeleOp extends BaseOpMode {
         //autoAim = new AutoAim();
         //driver press st art on DS
         waitForStart();
+        TextMenu menu = new TextMenu();
+        MenuInput menuInput = new MenuInput(MenuInput.InputType.CONTROLLER);
+        menu.add(new MenuHeader("Auto Setup"))
+                .add("SpeedMode", SpeedMode.class)
+                .add()
+                .add("finishButton", new MenuFinishedButton());
+        while (!menu.isCompleted() && !isStopRequested()) {
+            // get x, y (stick) and select (A) input from controller
+            // this is x, y (wasd) and select (enter) on the keyboard
+            menuInput.update(gamepad1.left_stick_x, -gamepad1.left_stick_y, gamepad1.a);
+            menu.updateWithInput(menuInput);
 
+            // display the updated menu
+            for (String line : menu.toListOfStrings()) {
+                telemetry.addLine(line); // but with appropriate printing method
+            }
+            telemetry.update();
+        }
+        speed = menu.getResult(SpeedMode.class, "OperatingMode");
+        if (speed.equals(SpeedMode.COMP)) {
+            telemetryPeriod = 25;
+        } else {
+            telemetryPeriod = 15;
+        }
         turret.faceForward();
 
 
@@ -88,8 +117,7 @@ public class CompetitionTeleOp extends BaseOpMode {
         while (opModeIsActive()) {
             if (follower.pose().y() > 72) {
                 upCell = UpCell.AUDIENCE;
-            }
-            else {
+            } else {
                 upCell = UpCell.SCORING_TABLE;
             }
             LLResult result = limelight.getLatestResult();
@@ -108,7 +136,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                 int tag2;
 
                 if (chosenAlliance == Alliance.RED) {
-                    if (follower.pose().y()<72) {
+                    if (follower.pose().y() < 72) {
                         tag1 = 35;
                         tag2 = 36;
                     } else {
@@ -116,7 +144,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                         tag2 = 31;
                     }
                 } else {
-                    if (follower.pose().y()<72) {
+                    if (follower.pose().y() < 72) {
                         tag1 = 39;
                         tag2 = 40;
                     } else {
@@ -217,8 +245,6 @@ public class CompetitionTeleOp extends BaseOpMode {
                 //put the velocity back to normal
 
 
-
-
             } else if (gamepad2.left_stick_y > 0.05) {
                 intakeMotor.setPower(INTAKE_SPEED);
                 transferMotor.setPower(0);
@@ -230,7 +256,7 @@ public class CompetitionTeleOp extends BaseOpMode {
 
                 transferMotor.setPower(-TRANSFER_SPEED);
                 gate.setPosition(GATE_CLOSED);
-            }else {
+            } else {
                 intakeMotor.setPower(0);
                 transferMotor.setPower((0));
                 gate.setPosition(GATE_CLOSED);
@@ -243,10 +269,10 @@ public class CompetitionTeleOp extends BaseOpMode {
                 turret.setVelocity(0, 0);
             }
 
-            if (gamepad2.dpad_left&& turretOn) {
-                turretOn=false;
+            if (gamepad2.dpad_left && turretOn) {
+                turretOn = false;
             } else if (gamepad2.dpad_right && !turretOn) {
-                turretOn=true;
+                turretOn = true;
             }
 //            if(gamepad2.right_bumper && !turretOn){
 //               turret.faceForward();
@@ -271,7 +297,6 @@ public class CompetitionTeleOp extends BaseOpMode {
             }
 
 
-
             // Flower intake up and down controls
 
             if (gamepad2.dpad_down) {
@@ -288,20 +313,17 @@ public class CompetitionTeleOp extends BaseOpMode {
                 follower.setPose(new Pose(36, 72, Math.toRadians(-90)));
             }
             if (gamepad1.right_bumper) {
-                follower.setPose(new Pose(144-36, 72, Math.toRadians(90)));
+                follower.setPose(new Pose(144 - 36, 72, Math.toRadians(90)));
                 //follower.setPose(new Pose(7.75, 8.5, Math.toRadians(90)));
             }
-
-
 
 
             double headingError = targetHeading - follower.pose().heading();
 
 
-
             forward = -gamepad1.left_stick_y * doSLOWMODE();
             lateral = -gamepad1.left_stick_x * doSLOWMODE();
-                turn = -gamepad1.right_stick_x * doSLOWMODE();
+            turn = -gamepad1.right_stick_x * doSLOWMODE();
 
             if (gamepad1.yWasPressed()) {
                 fieldCentric = !fieldCentric;
@@ -319,15 +341,15 @@ public class CompetitionTeleOp extends BaseOpMode {
 
 
             follower.update();
-            printTelemetry();
-            //add telemetry on driver station X, Y, Heading follower.pose.getheading .getY  .getX
-            telemetry.addData("KF: ", turret.KF_1);
-            telemetry.addData("Field-centric drive: ", fieldCentric);
-            telemetry.addData("FC correction angle: ", fieldCentricCorrectionFactor);
-            telemetry.addData("Turret Target heading", turretRelative);
-            telemetry.addData("Sotm is active", sotm);
-            telemetry.update();
-
+            if (loops % telemetryPeriod == 0) {
+                printTelemetry();
+                //add telemetry on driver station X, Y, Heading follower.pose.getheading .getY  .getX
+                telemetry.addData("Field-centric drive: ", fieldCentric);
+                telemetry.addData("FC correction angle: ", fieldCentricCorrectionFactor);
+                telemetry.addData("Sotm is active", sotm);
+                telemetry.update();
+            }
+            loops++;
         }
     }
 
