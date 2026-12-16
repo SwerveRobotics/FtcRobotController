@@ -53,7 +53,7 @@ abstract public class BaseOpMode extends LinearOpMode {
         FAR
     }
 
-    public static Alliance chosenAlliance = Alliance.BLUE;
+    public static Alliance chosenAlliance = Alliance.RED;
     public static Goal chosenGoal = Goal.NEAR;
 
     // coordinate options for aiming at
@@ -98,7 +98,7 @@ abstract public class BaseOpMode extends LinearOpMode {
         leftFIServo = hardwareMap.get(Servo.class, "leftFIServo");
         rightFIServo = hardwareMap.get(Servo.class, "rightFIServo");
 
-//        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
         gateServo = hardwareMap.get(Servo.class, "gateServo");
 
 

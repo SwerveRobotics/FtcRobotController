@@ -60,7 +60,7 @@ public class CompetitionAuto extends BaseOpMode{
 
     // POINTS for AR LAUNCH AND PARK -- attempt 2
     // start point = launchAndParkStart_2
-    private final Pose try2FI1BeforeLower = poseFactory.of(128, 94.2399, 0);
+    private final Pose try2FI1BeforeLower = poseFactory.of(120, 94.2399, 0);
     private final Pose try2FI1BeforeLowerControl = poseFactory.of(100.8579, 93.3177, 0);
     private final Pose try2FI1 = poseFactory.of(133.796, 94.2399, 0);
 
@@ -113,58 +113,58 @@ public class CompetitionAuto extends BaseOpMode{
 
         );
     }
-    // TODO: this is working path
-//    public Command aRlaunchAndPark() {
-//        return sequential(
+//     TODO: this is working path
+    public Command aRlaunchAndPark() {
+        return sequential(
+                launchFourBalls(),
+                runIntakeAtPower(1.0),
+                runTransferAtPower(0.5),
+//                follow(follower, flower1Intake()),
+//                lowerFI(),
+//                follow(follower, forwardIntoFlower1()),
+//                wiggleFI(),
+//                lowerFI(),
+//                wiggleFI(),
+//                lowerFI(),
+//                wiggleFI(),
+//                lowerFI(),
+//                follow(follower, backUpFromFlower1()),
+//                raiseFI(),
+//                follow(follower, toSecondLaunchPos()),
 //                launchFourBalls(),
-//                runIntakeAtPower(1.0),
-//                runTransferAtPower(0.5),
-////                follow(follower, flower1Intake()),
-////                lowerFI(),
-////                follow(follower, forwardIntoFlower1()),
-////                wiggleFI(),
-////                lowerFI(),
-////                wiggleFI(),
-////                lowerFI(),
-////                wiggleFI(),
-////                lowerFI(),
-////                follow(follower, backUpFromFlower1()),
-////                raiseFI(),
-////                follow(follower, toSecondLaunchPos()),
-////                launchFourBalls(),
-//                follow(follower, launchAndPark())
-//        );
-//    }
+                follow(follower, launchAndPark())
+        );
+    }
 
     //TODO: this is to replace above path but needs to be tested, will likely run over 30 secs
-    public Command aRlaunchAndPark() {
-            return sequential(
-                    launchFourBalls(),
-                    follow(follower, toFI1BeforeLower()),
-                    runIntakeAtPower(1.0),
-                    runTransferAtPower(0.5),
-                    lowerFI(),
-                    follow(follower, toFI1AfterLower()),
-                    wiggleFI(),
-                    follow(follower, backUpFromFIBeforeRaise()),
-                    raiseFI(),
-                    follow(follower, toLaunchPos()),
-                    launchFourBalls(),
-                    follow(follower, forwardFromLaunchPos()),
-                    follow(follower, sideFromLaunchPos()),
-                    runIntakeAtPower(1.0),
-                    runTransferAtPower(0.5),
-                    lowerFI(),
-                    follow(follower, toFI2()),
-                    wiggleFI(),
-                    follow(follower, backFromFI2()),
-                    raiseFI(),
-                    follow(follower, sideFromFI2()),
-                    follow(follower, toLaunchPosSecondTime()),
-                    launchFourBalls(),
-                    follow(follower, park())
-            );
-        }
+//    public Command aRlaunchAndPark() {
+//            return sequential(
+//                    launchFourBalls(),
+//                    follow(follower, toFI1BeforeLower()),
+//                    runIntakeAtPower(1.0),
+//                    runTransferAtPower(0.5),
+//                    lowerFI(),
+//                    follow(follower, toFI1AfterLower()),
+//                    wiggleFI(),
+//                    follow(follower, backUpFromFIBeforeRaise()),
+//                    raiseFI(),
+//                    follow(follower, toLaunchPos()),
+//                    launchFourBalls(),
+//                    follow(follower, forwardFromLaunchPos()),
+//                    follow(follower, sideFromLaunchPos()),
+//                    runIntakeAtPower(1.0),
+//                    runTransferAtPower(0.5),
+//                    lowerFI(),
+//                    follow(follower, toFI2()),
+//                    wiggleFI(),
+//                    follow(follower, backFromFI2()),
+//                    raiseFI(),
+//                    follow(follower, sideFromFI2()),
+//                    follow(follower, toLaunchPosSecondTime()),
+//                    launchFourBalls(),
+//                    follow(follower, park())
+//            );
+//        }
 
     public Command aRHDlaunchAndPark() {
         return sequential(

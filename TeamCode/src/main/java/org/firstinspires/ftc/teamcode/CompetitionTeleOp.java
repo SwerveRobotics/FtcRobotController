@@ -46,9 +46,9 @@ public class CompetitionTeleOp extends BaseOpMode{
 
         //limelight initalize - need to create pipeline zero
         follower = Constants.create(hardwareMap);
-//        limelight.pipelineSwitch(0);
-//        limelight.setPollRateHz(100);
-//        limelight.start();
+        limelight.pipelineSwitch(0);
+        limelight.setPollRateHz(100);
+        limelight.start();
 
         follower.setPose(new Pose(
                 autoEndX,
@@ -173,9 +173,9 @@ public class CompetitionTeleOp extends BaseOpMode{
                 if (gamepad1.a) {
 
                     // Auto aim while button is held
-//                    int targetId = getTargetTagID(currPose);
-//                    turn = visionAim(targetId);
-                    turn = autoAim(currPose);
+                    int targetId = getTargetTagID(currPose);
+                    turn = visionAim(targetId);
+//                    turn = autoAim(currPose);
 
                 } else {
 
@@ -234,7 +234,8 @@ public class CompetitionTeleOp extends BaseOpMode{
             telemetry.addData("Vision Aim", "No valid result");
             return 0;
         }
-
+        telemetry.addData("result ",result);
+        telemetry.addData("Target ID ",targetID);
         FiducialResult target = findTag(result, targetID);
 
         if (target == null) {
@@ -242,7 +243,7 @@ public class CompetitionTeleOp extends BaseOpMode{
             return 0;
         }
 
-        double error = target.getTargetXDegrees();
+        double error = -target.getTargetXDegrees();
 
         if (Math.abs(error) < AIM_TOLERANCE) {
             previousError = error;
@@ -295,14 +296,12 @@ public class CompetitionTeleOp extends BaseOpMode{
 
     private int getTargetTagID(Pose currPose) {
 
-        if (currPose.y() < 70.75) {
-            chosenGoal = Goal.NEAR;
-        } else {
-            chosenGoal = Goal.FAR;
-        }
-
         if (chosenAlliance == Alliance.RED) {
-
+            if (currPose.y() > 70.75) {
+                chosenGoal = Goal.FAR;
+            } else {
+                chosenGoal = Goal.NEAR;
+            }
             if (chosenGoal == Goal.NEAR) {
                 return RED_NEAR_TAG_ID;
             } else {
@@ -310,7 +309,11 @@ public class CompetitionTeleOp extends BaseOpMode{
             }
 
         } else {
-
+            if (currPose.y() < 70.75) {
+                chosenGoal = Goal.NEAR;
+            } else {
+                chosenGoal = Goal.FAR;
+            }
             if (chosenGoal == Goal.NEAR) {
                 return BLUE_NEAR_TAG_ID;
             } else {
