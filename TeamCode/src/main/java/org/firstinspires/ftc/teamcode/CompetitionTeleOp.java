@@ -45,9 +45,15 @@ public class CompetitionTeleOp extends BaseOpMode {
     boolean turretOn = true;
     boolean turretForward = true;
     boolean lastLeftBumper = false;
+//-------------------------------
+    public static double LIMELIGHT_TX_GAIN = 1.0; //not really used
+    public static double LL_KP = 0.1;
+    public static double LL_MAX_OFFSET_DEG = 15;
 
+    private double limelightOffset = 0;
+    private double lastLLTimestamp = -1;
 
-    public static double LIMELIGHT_TX_GAIN = 1.0;
+    //public static double LIMELIGHT_TX_GAIN = 1.0;
     //private AutoAim autoAim;
     @Override
     public void runOpMode() throws InterruptedException {
@@ -95,7 +101,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                         follower.pose().y()
                 );
 
-                double targetAngle = roughAim;
+                //double targetAngle = roughAim;
 
                 // Select the two inner AprilTags
                 int tag1;
@@ -142,17 +148,19 @@ public class CompetitionTeleOp extends BaseOpMode {
                 boolean bothTagsDetected =
                         !Double.isNaN(tx1) && !Double.isNaN(tx2);
 
-                if (bothTagsDetected) {
+                // Only update the correction on a NEW camera frame
+                if (bothTagsDetected && result.getTimestamp() != lastLLTimestamp) {
+                    lastLLTimestamp = result.getTimestamp();
 
                     double centerTX = (tx1 + tx2) / 2.0;
+                    limelightOffset += centerTX * LL_KP;   // flip to -= if it runs away
+                    limelightOffset = Math.max(-LL_MAX_OFFSET_DEG,
+                            Math.min(LL_MAX_OFFSET_DEG, limelightOffset));
 
-                    targetAngle += centerTX * LIMELIGHT_TX_GAIN;
-
-                    telemetry.addData("Tag 1 TX", tx1);
-                    telemetry.addData("Tag 2 TX", tx2);
                     telemetry.addData("Center TX", centerTX);
-
                 }
+
+                double targetAngle = roughAim + limelightOffset;
 
                 // Convert angle to servo position
                 double turretServoPosition = getTurretServoPosition(
@@ -163,6 +171,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                 if (turretOn) {
                     turret.servoPosition(turretServoPosition);
                 }
+                telemetry.addData("LL offset", limelightOffset);
 
 //                telemetry.addData("Target Tags", tag1 + ", " + tag2);
 //                telemetry.addData("Both Tags Detected", bothTagsDetected);
@@ -262,10 +271,7 @@ public class CompetitionTeleOp extends BaseOpMode {
             }
 
 
-            //turretIsFast();
-            // Hold Y to launch
 
-            //flower intake up and down controls
             // Flower intake up and down controls
 
             if (gamepad2.dpad_down) {
