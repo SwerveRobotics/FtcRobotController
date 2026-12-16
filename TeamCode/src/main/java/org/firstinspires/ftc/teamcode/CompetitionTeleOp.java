@@ -58,6 +58,8 @@ public class CompetitionTeleOp extends BaseOpMode {
 
     private double limelightOffset = 0;
     private double lastLLTimestamp = -1;
+    private int autoShootPeriod;
+
 
     //public static double LIMELIGHT_TX_GAIN = 1.0;
     //private AutoAim autoAim;
@@ -308,13 +310,12 @@ public class CompetitionTeleOp extends BaseOpMode {
             }
 
             lastDpadUp = gamepad2.dpad_up;
-            if (gamepad1.left_bumper) {
-                //follower.setPose(new Pose(7.75, 144-8.5, Math.toRadians(-90)));
-                follower.setPose(new Pose(36, 72, Math.toRadians(-90)));
-            }
-            if (gamepad1.right_bumper) {
-                follower.setPose(new Pose(144 - 36, 72, Math.toRadians(90)));
-                //follower.setPose(new Pose(7.75, 8.5, Math.toRadians(90)));
+            if (gamepad1.right_bumper) { //Reset odometry
+                if (chosenAlliance.equals(Alliance.RED)) {
+                    follower.setPose(new Pose(144 - 36, 72, Math.toRadians(0)));
+                } else {
+                    follower.setPose(new Pose(36, 72, Math.toRadians(180)));
+                }
             }
 
 
@@ -347,6 +348,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                 telemetry.addData("Field-centric drive: ", fieldCentric);
                 telemetry.addData("FC correction angle: ", fieldCentricCorrectionFactor);
                 telemetry.addData("Sotm is active", sotm);
+                telemetry.addData("Auto Turret", turretOn);
                 telemetry.update();
             }
             loops++;
