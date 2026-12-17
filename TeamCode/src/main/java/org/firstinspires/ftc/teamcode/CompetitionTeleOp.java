@@ -171,7 +171,7 @@ public class CompetitionTeleOp extends BaseOpMode{
                 if (gamepad1.a) {
                     int targetId = getTargetTagID(currPose);
                     LLResult result = limelight.getLatestResult();
-                    turn = visionAim(targetId);
+                    turn = visionAim(currPose);
                     telemetry.addData("Aim Mode", "VISION");
 
 //                    if (result != null && result.isValid() && findTag(result, targetId) != null) {
@@ -230,24 +230,70 @@ public class CompetitionTeleOp extends BaseOpMode{
         }
     }
 
-    public double visionAim(int targetID) {
+
+    public double visionAim(Pose currPose) {
 
         LLResult result = limelight.getLatestResult();
 
+        // Determine which basket we are aiming at
+        getTargetTagID(currPose);
+
         if (result == null || !result.isValid()) {
+            previousTime = 0;
             telemetry.addData("Vision Aim", "No valid result");
             return 0;
         }
-        telemetry.addData("result ",result);
-        telemetry.addData("Target ID ",targetID);
-        FiducialResult target = findTag(result, targetID);
 
-        if (target == null) {
-            telemetry.addData("Vision Aim", "Target not found");
+        FiducialResult bestTag = null;
+        double bestArea = -1;
+
+        // Look through every visible AprilTag
+        for (FiducialResult tag : result.getFiducialResults()) {
+
+            int id = tag.getFiducialId();
+            boolean correctGroup = false;
+
+            // Filter for the correct basket
+            if (chosenAlliance == Alliance.RED) {
+
+                if (chosenGoal == Goal.AUDIENCE) {
+                    correctGroup = id >= 34 && id <= 37;
+                } else {
+                    correctGroup = id >= 30 && id <= 33;
+                }
+
+            } else {
+
+                if (chosenGoal == Goal.AUDIENCE) {
+                    correctGroup = id >= 38 && id <= 41;
+                } else {
+                    correctGroup = id >= 42 && id <= 45;
+                }
+            }
+
+            // Pick the tag with the largest area
+            if (correctGroup && tag.getTargetArea() > bestArea) {
+                bestTag = tag;
+                bestArea = tag.getTargetArea();
+            }
+        }
+
+        // No suitable tag visible
+        if (bestTag == null) {
+            previousTime = 0;
+            telemetry.addData("Vision Aim", "No basket tags found");
             return 0;
         }
 
-        double error = -target.getTargetXDegrees();
+        // Get the offset for the selected tag
+        double offset = getTagOffset(bestTag.getFiducialId());
+
+        // Calculate aiming error
+        double error = offset - bestTag.getTargetXDegrees();
+
+        telemetry.addData("Selected Tag", bestTag.getFiducialId());
+        telemetry.addData("Tag Area", bestArea);
+        telemetry.addData("TX Error", error);
 
         if (Math.abs(error) < AIM_TOLERANCE) {
             previousError = error;
@@ -258,7 +304,6 @@ public class CompetitionTeleOp extends BaseOpMode{
         }
 
         long currentTime = System.nanoTime();
-
         double dt = (currentTime - previousTime) / 1e9;
 
         double derivative = 0;
@@ -267,24 +312,21 @@ public class CompetitionTeleOp extends BaseOpMode{
             derivative = (error - previousError) / dt;
         }
 
-        double turn =
-                AIM_KP * error + AIM_KD * derivative;
+        double turn = AIM_KP * error + AIM_KD * derivative;
 
-        turn = Math.max(
-                -MAX_AIM_POWER,
-                Math.min(MAX_AIM_POWER, turn)
-        );
+        turn = Math.max(-MAX_AIM_POWER,
+                Math.min(MAX_AIM_POWER, turn));
 
         previousError = error;
         previousTime = currentTime;
 
-        telemetry.addData("Target ID", targetID);
-        telemetry.addData("TX Error", error);
         telemetry.addData("Derivative", derivative);
         telemetry.addData("Aim Power", turn);
 
         return turn;
     }
+
+
     private FiducialResult findTag(LLResult result, int targetID) {
         if (result == null || !result.isValid()) {
             return null;
@@ -383,6 +425,34 @@ public class CompetitionTeleOp extends BaseOpMode{
         return turn;
 
     }
+
+
+    private double getTagOffset(int id) {
+        switch (id) {
+            case 30: return 0;
+            case 31: return 0;
+            case 32: return 0;
+            case 33: return 0;
+
+            case 34: return 0;
+            case 35: return 0;
+            case 36: return 0;
+            case 37: return 0;
+
+            case 38: return 0;
+            case 39: return 0;
+            case 40: return 0;
+            case 41: return 0;
+
+            case 42: return 0;
+            case 43: return 0;
+            case 44: return 0;
+            case 45: return 0;
+
+            default: return 0;
+        }
+    }
+
 
 
     public double doSLOWMODE() {
