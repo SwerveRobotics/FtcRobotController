@@ -61,8 +61,9 @@ public class CompetitionAuto extends BaseOpMode{
     // POINTS for AR LAUNCH AND PARK -- attempt 2
     // start point = launchAndParkStart_2
     private final Pose try2FI1BeforeLower = poseFactory.of(120, 94.2399, 0);
-    private final Pose try2FI1BeforeLowerControl = poseFactory.of(100.8579, 93.3177, 0);
-    private final Pose try2FI1 = poseFactory.of(133.796, 94.2399, 0);
+    private final Pose try2FI1BeforeLowerControl = poseFactory.of(77.372, 36.9361, 0);
+    private final Pose try2FI1BeforeLowerControl2 = poseFactory.of(118.8295, 10.2408, 0);
+    private final Pose try2FI1 = poseFactory.of(120.7584, 93.0221, -91.3348);
 
     private final Pose try2Launch1Part1BeforeRaise = poseFactory.of(116, 93.3177, 0);
     private final Pose try2Launch1Part1 = poseFactory.of(111.7864, 19.7061, 90);
@@ -70,17 +71,21 @@ public class CompetitionAuto extends BaseOpMode{
     private final Pose try2Launch1Part2 = poseFactory.of(82.3794, 7.8204, 90);
     private final Pose try2Launch1Part2Control = poseFactory.of(81.8695, 23.8295, 0);
 
-    private final Pose try2FI2Forward = poseFactory.of(82.5559, 29, 90);
-    private final Pose try2FI2Side = poseFactory.of(96.6863, 29, 270);
+    private final Pose try2FI2Forward = poseFactory.of(82.5559, 33, 90);
+    private final Pose try2FI2Side = poseFactory.of(96.6863, 33, 270);
     private final Pose try2FI2Pos = poseFactory.of(96.9401, 8.6794, 270);
 
-    private final Pose try2Launch2Part1 = poseFactory.of(96.9746, 29, 270);
-    private final Pose try2Launch2Part2 = poseFactory.of(82.8215, 29, 90);
+    private final Pose try2Launch2Part1 = poseFactory.of(96.9746, 33, 270);
+    private final Pose try2Launch2Part2 = poseFactory.of(82.8215, 33, 90);
     private final Pose try2Launch2Pos = poseFactory.of(81.2344, 8.0692, 90);
 
     private final Pose try2ParkPos = poseFactory.of(136.2868, 41.9773, -2.2404);
     private final Pose try2ParkPosControl = poseFactory.of(80.2093, 44.1711, 0);
 
+    private final Pose start = poseFactory.of(81.75, 133.3281, 270);
+    private final Pose point1 = poseFactory.of(96.7953, 132.91, 0);
+    private final Pose point1Control1 = poseFactory.of(88.6768, 114.5389, 0);
+    private final Pose point2 = poseFactory.of(132.0998, 133.2879, 0);
 
 
 
@@ -140,6 +145,9 @@ public class CompetitionAuto extends BaseOpMode{
 //    public Command aRlaunchAndPark() {
 //            return sequential(
 //                    launchFourBalls(),
+//                    follow(follower, garden()),
+//                    follow(follower, toLaunchPosAfterGarden()),
+//                    launchFourBalls(),
 //                    follow(follower, toFI1BeforeLower()),
 //                    runIntakeAtPower(1.0),
 //                    runTransferAtPower(0.5),
@@ -150,18 +158,20 @@ public class CompetitionAuto extends BaseOpMode{
 //                    raiseFI(),
 //                    follow(follower, toLaunchPos()),
 //                    launchFourBalls(),
-//                    follow(follower, forwardFromLaunchPos()),
-//                    follow(follower, sideFromLaunchPos()),
-//                    runIntakeAtPower(1.0),
-//                    runTransferAtPower(0.5),
-//                    lowerFI(),
-//                    follow(follower, toFI2()),
-//                    wiggleFI(),
-//                    follow(follower, backFromFI2()),
-//                    raiseFI(),
-//                    follow(follower, sideFromFI2()),
-//                    follow(follower, toLaunchPosSecondTime()),
-//                    launchFourBalls(),
+//
+//
+////                    follow(follower, forwardFromLaunchPos()),
+////                    follow(follower, sideFromLaunchPos()),
+////                    runIntakeAtPower(1.0),
+////                    runTransferAtPower(0.5),
+////                    lowerFI(),
+////                    follow(follower, toFI2()),
+////                    wiggleFI(),
+////                    follow(follower, backFromFI2()),
+////                    raiseFI(),
+////                    follow(follower, sideFromFI2()),
+////                    follow(follower, toLaunchPosSecondTime()),
+////                    launchFourBalls(),
 //                    follow(follower, park())
 //            );
 //        }
@@ -311,6 +321,13 @@ public class CompetitionAuto extends BaseOpMode{
         return curve(launchAndParkStart_2, launchAndParkControl1, launchAndPark).linear(launchAndParkStart_2, launchAndPark);
     }
 
+    public Path garden() {
+        Path curve = curve(start, point1Control1, point1).linear(start, point1);
+        Path line = line(point1, point2).constant(point2);
+        return path(curve, line);
+
+    }
+
     public Path gardenIntake() {
         Path firstline = line(launchAndParkStart_2, gardenPoint1).constant(gardenPoint1).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
         Path secondline = line(gardenPoint1, gardenPoint2).constant(gardenPoint2).with(Constants.foresightConfig.maxPathSpeed.at(0.3));
@@ -364,20 +381,25 @@ public class CompetitionAuto extends BaseOpMode{
 
     // new launch and park paths w 2 flower intakes -- TODO: need testing!!!
     public Path toFI1BeforeLower() {
-        return curve(launchAndParkStart_2, try2FI1BeforeLowerControl, try2FI1BeforeLower).tangent().with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        return curve(try2Launch1Part2, try2FI1BeforeLowerControl, try2FI1BeforeLowerControl2, try2FI1BeforeLower).tangent();//with(Constants.foresightConfig.maxPathSpeed.at(0.3));
     }
     //then lower FI
     public Path toFI1AfterLower() {
-        return line(try2FI1BeforeLower, try2FI1).tangent().with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        return line(try2FI1BeforeLower, try2FI1).tangent();//.with(Constants.foresightConfig.maxPathSpeed.at(0.3));
     }
     //then wiggle FI
     public Path backUpFromFIBeforeRaise() {
-        return line(try2FI1, try2Launch1Part1BeforeRaise).tangent();
+        return line(try2FI1, try2Launch1Part1BeforeRaise).constant(try2Launch1Part1BeforeRaise);
     }
     //then raise FI
     public Path toLaunchPos() {
-        Path firstLine = curve(try2Launch1Part1BeforeRaise, try2Launch1Part1, try2Launch1Part1Control).linear(try2Launch1Part1BeforeRaise, try2Launch1Part1);
-        Path secondLine = curve(try2Launch1Part1, try2Launch1Part2, try2Launch1Part2Control).linear(try2Launch1Part1, try2Launch1Part2);
+        Path firstLine = curve(try2Launch1Part1BeforeRaise, try2Launch1Part1Control, try2Launch1Part1).linear(try2Launch1Part1BeforeRaise, try2Launch1Part1);
+        Path secondLine = curve(try2Launch1Part1, try2Launch1Part2Control, try2Launch1Part2).linear(try2Launch1Part1, try2Launch1Part2);
+        return path(firstLine, secondLine);
+    }
+    public Path toLaunchPosAfterGarden() {
+        Path firstLine = curve(point2, try2Launch1Part1Control, try2Launch1Part1).linear(point2, try2Launch1Part1);
+        Path secondLine = curve(try2Launch1Part1, try2Launch1Part2Control, try2Launch1Part2).linear(try2Launch1Part1, try2Launch1Part2);
         return path(firstLine, secondLine);
     }
     //then launch4balls
