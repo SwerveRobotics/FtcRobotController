@@ -4,8 +4,6 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.AnalogInput;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
@@ -49,19 +47,18 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     // the near goal is the one closer to the audience (so it has a lower y value)
     public enum Goal {
-        NEAR,
-        FAR
+        AUDIENCE,
+        SCORING
     }
 
     public static Alliance chosenAlliance = Alliance.RED;
-    public static Goal chosenGoal = Goal.NEAR;
+    public static Goal chosenGoal = Goal.AUDIENCE;
 
     // coordinate options for aiming at
-    public static double[] RED_FAR = {58, 86.5};
-    public static double[] RED_NEAR = {58, 54.5};
-    public static double[] BLUE_FAR = {84, 86.5};
-    public static double[] BLUE_NEAR = {84, 54.5};
-
+    public static double[] RED_SCORING = {58, 86.5};
+    public static double[] RED_AUDIENCE = {58, 54.5};
+    public static double[] BLUE_SCORING = {84, 86.5};
+    public static double[] BLUE_AUDIENCE = {84, 54.5};
 
 
     // for launcher velocity

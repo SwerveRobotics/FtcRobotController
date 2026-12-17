@@ -8,10 +8,8 @@ import com.pedropathing.math.Pose;
 
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
-import java.util.List;
 
 @TeleOp(name = "CompetitionTeleOp")
 public class CompetitionTeleOp extends BaseOpMode{
@@ -31,10 +29,10 @@ public class CompetitionTeleOp extends BaseOpMode{
 
     private double previousError = 0;
     private long previousTime = 0;
-    int RED_NEAR_TAG_ID  = 34;
-    int RED_FAR_TAG_ID = 30;
-    int BLUE_FAR_TAG_ID = 38;
-    int  BLUE_NEAR_TAG_ID = 42;
+    int RED_AUDIENCE_TAG_ID = 35; // towards the red garden
+    int RED_SCORING_TAG_ID = 32; // opposite side of audience
+    int BLUE_AUDIENCE_TAG_ID = 40; // towards the blue park zone
+    int BLUE_SCORING_TAG_ID = 43; // opposite side of audience
 
 
     @Override
@@ -171,15 +169,21 @@ public class CompetitionTeleOp extends BaseOpMode{
                 }
 
                 if (gamepad1.a) {
-
-                    // Auto aim while button is held
                     int targetId = getTargetTagID(currPose);
+                    LLResult result = limelight.getLatestResult();
                     turn = visionAim(targetId);
-//                    turn = autoAim(currPose);
+                    telemetry.addData("Aim Mode", "VISION");
+
+//                    if (result != null && result.isValid() && findTag(result, targetId) != null) {
+//                        turn = visionAim(targetId);
+//                        telemetry.addData("Aim Mode", "VISION");
+//                    } else {
+//                        turn = autoAim(currPose);
+//                        telemetry.addData("Aim Mode", "ODOMETRY");
+//                    }
 
                 } else {
 
-                    // Normal manual turning
                     turn = -gamepad1.right_stick_x * slowModeMultiplier;
                 }
 
@@ -295,56 +299,56 @@ public class CompetitionTeleOp extends BaseOpMode{
 
 
     private int getTargetTagID(Pose currPose) {
-
-        if (chosenAlliance == Alliance.RED) {
-            if (currPose.y() > 70.75) {
-                chosenGoal = Goal.FAR;
-            } else {
-                chosenGoal = Goal.NEAR;
-            }
-            if (chosenGoal == Goal.NEAR) {
-                return RED_NEAR_TAG_ID;
-            } else {
-                return RED_FAR_TAG_ID;
-            }
-
+        // Determine near (audience) or far (scoring)
+        if (currPose.y() < 70.75) {
+            chosenGoal = Goal.AUDIENCE;
         } else {
-            if (currPose.y() < 70.75) {
-                chosenGoal = Goal.NEAR;
+            chosenGoal = Goal.SCORING;
+        }
+
+        // Select tag based on alliance and goal
+        if (chosenAlliance == Alliance.RED) {
+            if (chosenGoal == Goal.AUDIENCE) {
+                return RED_AUDIENCE_TAG_ID;
             } else {
-                chosenGoal = Goal.FAR;
+                return RED_SCORING_TAG_ID;
             }
-            if (chosenGoal == Goal.NEAR) {
-                return BLUE_NEAR_TAG_ID;
+        } else {
+            if (chosenGoal == Goal.AUDIENCE) {
+                return BLUE_AUDIENCE_TAG_ID;
             } else {
-                return BLUE_FAR_TAG_ID;
+                return BLUE_SCORING_TAG_ID;
             }
         }
     }
+
+
+
+
     public double autoAim(Pose currPose) {
         // deciding where to aim
         if (currPose.y() < 70.75) {
-            chosenGoal = Goal.NEAR;
+            chosenGoal = Goal.AUDIENCE;
         } else {
-            chosenGoal = Goal.FAR;
+            chosenGoal = Goal.SCORING;
         }
 
         if (chosenAlliance == Alliance.RED) {
-            if (chosenGoal == Goal.NEAR) {
-                aimTargetX = RED_NEAR[0];
-                aimTargetY = RED_NEAR[1];
+            if (chosenGoal == Goal.AUDIENCE) {
+                aimTargetX = RED_AUDIENCE[0];
+                aimTargetY = RED_AUDIENCE[1];
             } else {
-                aimTargetX = RED_FAR[0];
-                aimTargetY = RED_FAR[1];
+                aimTargetX = RED_SCORING[0];
+                aimTargetY = RED_SCORING[1];
 
             }
         } else {
-            if (chosenGoal == Goal.NEAR) {
-                aimTargetX = BLUE_NEAR[0];
-                aimTargetY = BLUE_NEAR[1];
+            if (chosenGoal == Goal.AUDIENCE) {
+                aimTargetX = BLUE_AUDIENCE[0];
+                aimTargetY = BLUE_AUDIENCE[1];
             } else {
-                aimTargetX = BLUE_FAR[0];
-                aimTargetY = BLUE_FAR[1];
+                aimTargetX = BLUE_SCORING[0];
+                aimTargetY = BLUE_SCORING[1];
 
             }
         }
@@ -379,6 +383,7 @@ public class CompetitionTeleOp extends BaseOpMode{
         return turn;
 
     }
+
 
     public double doSLOWMODE() {
         if (gamepad1.right_trigger != 0) {
