@@ -29,11 +29,6 @@ public class CompetitionTeleOp extends BaseOpMode{
 
     private double previousError = 0;
     private long previousTime = 0;
-    int RED_AUDIENCE_TAG_ID = 35; // towards the red garden
-    int RED_SCORING_TAG_ID = 32; // opposite side of audience
-    int BLUE_AUDIENCE_TAG_ID = 40; // towards the blue park zone
-    int BLUE_SCORING_TAG_ID = 43; // opposite side of audience
-
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -169,13 +164,12 @@ public class CompetitionTeleOp extends BaseOpMode{
                 }
 
                 if (gamepad1.a) {
-                    int targetId = getTargetTagID(currPose);
                     LLResult result = limelight.getLatestResult();
-                    turn = visionAim(currPose);
+                    turn = visionAim(currPose, result);
                     telemetry.addData("Aim Mode", "VISION");
 
 //                    if (result != null && result.isValid() && findTag(result, targetId) != null) {
-//                        turn = visionAim(targetId);
+//                        turn = visionAim(currPose, result);
 //                        telemetry.addData("Aim Mode", "VISION");
 //                    } else {
 //                        turn = autoAim(currPose);
@@ -183,10 +177,8 @@ public class CompetitionTeleOp extends BaseOpMode{
 //                    }
 
                 } else {
-
                     turn = -gamepad1.right_stick_x * slowModeMultiplier;
                 }
-
 
                 telemetry.addData("lower flywheel motor: ", lowerFlywheelMot.getVelocity());
                 telemetry.addData("upper flywheel motor: ", upperFlywheelMot.getVelocity());
@@ -231,12 +223,13 @@ public class CompetitionTeleOp extends BaseOpMode{
     }
 
 
-    public double visionAim(Pose currPose) {
-
-        LLResult result = limelight.getLatestResult();
-
+    public double visionAim(Pose currPose, LLResult result) {
         // Determine which basket we are aiming at
-        getTargetTagID(currPose);
+        if (currPose.y() < 70.75) {
+            chosenGoal = Goal.AUDIENCE;
+        } else {
+            chosenGoal = Goal.SCORING;
+        }
 
         if (result == null || !result.isValid()) {
             previousTime = 0;
@@ -250,26 +243,7 @@ public class CompetitionTeleOp extends BaseOpMode{
         // Look through every visible AprilTag
         for (FiducialResult tag : result.getFiducialResults()) {
 
-            int id = tag.getFiducialId();
-            boolean correctGroup = false;
-
-            // Filter for the correct basket
-            if (chosenAlliance == Alliance.RED) {
-
-                if (chosenGoal == Goal.AUDIENCE) {
-                    correctGroup = id >= 34 && id <= 37;
-                } else {
-                    correctGroup = id >= 30 && id <= 33;
-                }
-
-            } else {
-
-                if (chosenGoal == Goal.AUDIENCE) {
-                    correctGroup = id >= 38 && id <= 41;
-                } else {
-                    correctGroup = id >= 42 && id <= 45;
-                }
-            }
+            boolean correctGroup = isCorrectGroup(tag);
 
             // Pick the tag with the largest area
             if (correctGroup && tag.getTargetArea() > bestArea) {
@@ -326,45 +300,29 @@ public class CompetitionTeleOp extends BaseOpMode{
         return turn;
     }
 
+    private static boolean isCorrectGroup(FiducialResult tag) {
+        int id = tag.getFiducialId();
+        boolean correctGroup = false;
 
-    private FiducialResult findTag(LLResult result, int targetID) {
-        if (result == null || !result.isValid()) {
-            return null;
-        }
-        for (FiducialResult tag : result.getFiducialResults()) {
-            if (tag.getFiducialId() == targetID) {
-                return tag;
-            }
-        }
-        return null;
-    }
-
-
-    private int getTargetTagID(Pose currPose) {
-        // Determine near (audience) or far (scoring)
-        if (currPose.y() < 70.75) {
-            chosenGoal = Goal.AUDIENCE;
-        } else {
-            chosenGoal = Goal.SCORING;
-        }
-
-        // Select tag based on alliance and goal
+        // Filter for the correct basket
         if (chosenAlliance == Alliance.RED) {
+
             if (chosenGoal == Goal.AUDIENCE) {
-                return RED_AUDIENCE_TAG_ID;
+                correctGroup = id >= 34 && id <= 37;
             } else {
-                return RED_SCORING_TAG_ID;
+                correctGroup = id >= 30 && id <= 33;
             }
+
         } else {
+
             if (chosenGoal == Goal.AUDIENCE) {
-                return BLUE_AUDIENCE_TAG_ID;
+                correctGroup = id >= 38 && id <= 41;
             } else {
-                return BLUE_SCORING_TAG_ID;
+                correctGroup = id >= 42 && id <= 45;
             }
         }
+        return correctGroup;
     }
-
-
 
 
     public double autoAim(Pose currPose) {
