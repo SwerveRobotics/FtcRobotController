@@ -81,6 +81,9 @@ public class CompetitionAuto extends BaseOpMode {
                 .add("Distance from far wall to park")
                 .add("parkingBias", new MenuSlider(-15, 15))
                 .add()
+                .add("More (Debug) or Less (Comp) telemetry scans")
+                .add("SpeedMode", SpeedMode.class)
+                .add()
                 .add("finishButton", new MenuFinishedButton());
         while (!menu.isCompleted() && !isStopRequested()) {
             // get x, y (stick) and select (A) input from controller
@@ -107,6 +110,12 @@ public class CompetitionAuto extends BaseOpMode {
         PoseStorage.chosenAlliance = menu.getResult(Alliance.class, "alliancePicker");
         AutoPath chosenPath = menu.getResult(AutoPath.class, "pathPicker");
         waitTimeMs = menu.getResult(Double.class, "waitSlider") * 1000.0;
+        speed = menu.getResult(SpeedMode.class, "OperatingMode");
+        if (speed.equals(SpeedMode.COMP)) {
+            telemetryPeriod = 25;
+        } else {
+            telemetryPeriod = 15;
+        }
         // set up the poseFactory and poses
         if (chosenAlliance.equals(Alliance.RED)) {
             poseFactory = poseFactory.mirrorY(70.75);
@@ -148,6 +157,7 @@ public class CompetitionAuto extends BaseOpMode {
 
 
         while (opModeIsActive()) {
+            Scheduler.execute();
             turret.updateLauncherPidf();
             follower.update();
             if (pinpoint.getDeviceStatus() != GoBildaPinpointDriver.DeviceStatus.READY) {
@@ -155,22 +165,24 @@ public class CompetitionAuto extends BaseOpMode {
                 telemetry.addLine("Pinpoint is crazy");
                 follower.stop();
             }
-            Scheduler.execute();
-            //telling the values of the robot on the driver hub
-            printTelemetry();
+            if (loops % telemetryPeriod == 0) {
 
-            if (follower.currentPath() != null) {
-                telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
-                telemetry.addData("Path number", follower.pathIndex());
+                printTelemetry();
+
+                if (follower.currentPath() != null) {
+                    telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
+                    telemetry.addData("Path number", follower.pathIndex());
+                }
+
+                telemetry.update();
             }
-
-            telemetry.update();
             if (chosenPath == AutoPath.GARDEN_PATH && !gardenPartTwoStarted && !Scheduler.isScheduled(gardenPartOne)) {
                 //TODO
                 //hiveTipped = !IS_HIVE_SCORABLE();
                 schedule(autoRoutineGardenPartTwo(hiveTipped));
                 gardenPartTwoStarted = true;
             }
+
         }
         PoseStorage.endPose = follower.pose();
     }
