@@ -20,13 +20,6 @@ public class CompetitionTeleOp extends BaseOpMode{
     private Pose autoDriveControl1 = poseFactory.of(0,90,90);
     private Pose autoDriveControl2 = poseFactory.of(20,30,90);
 
-    // PID constants — starting values for testing, limelight stuff
-    private static final double AIM_KP = 0.02;
-    private static final double AIM_KD = 0.001;
-
-    private static final double AIM_TOLERANCE = 1.0;
-    private static final double MAX_AIM_POWER = 0.30;
-
     private double previousError = 0;
     private long previousTime = 0;
 
@@ -180,12 +173,12 @@ public class CompetitionTeleOp extends BaseOpMode{
                     turn = -gamepad1.right_stick_x * slowModeMultiplier;
                 }
 
-                telemetry.addData("lower flywheel motor: ", lowerFlywheelMot.getVelocity());
-                telemetry.addData("upper flywheel motor: ", upperFlywheelMot.getVelocity());
-                telemetry.addData("Gate Pos", gateServo.getPosition());
-                telemetry.addData("drive:", drive);
-                telemetry.addData("strafe:", strafe);
-                telemetry.addData("turn:", turn);
+//                telemetry.addData("lower flywheel motor: ", lowerFlywheelMot.getVelocity());
+//                telemetry.addData("upper flywheel motor: ", upperFlywheelMot.getVelocity());
+//                telemetry.addData("Gate Pos", gateServo.getPosition());
+//                telemetry.addData("drive:", drive);
+//                telemetry.addData("strafe:", strafe);
+//                telemetry.addData("turn:", turn);
 
 
                 // hold the heading of the robot at the turn heading driver has set it to
@@ -269,7 +262,7 @@ public class CompetitionTeleOp extends BaseOpMode{
         telemetry.addData("Tag Area", bestArea);
         telemetry.addData("TX Error", error);
 
-        if (Math.abs(error) < AIM_TOLERANCE) {
+        if (Math.abs(error) < LL_AIM_TOLERANCE) {
             previousError = error;
             previousTime = System.nanoTime();
 
@@ -286,10 +279,10 @@ public class CompetitionTeleOp extends BaseOpMode{
             derivative = (error - previousError) / dt;
         }
 
-        double turn = AIM_KP * error + AIM_KD * derivative;
+        double turn = LL_AIM_KP * error + LL_AIM_KD * derivative;
 
-        turn = Math.max(-MAX_AIM_POWER,
-                Math.min(MAX_AIM_POWER, turn));
+        turn = Math.max(-LL_MAX_AIM_POWER,
+                Math.min(LL_MAX_AIM_POWER, turn));
 
         previousError = error;
         previousTime = currentTime;
@@ -308,17 +301,17 @@ public class CompetitionTeleOp extends BaseOpMode{
         if (chosenAlliance == Alliance.RED) {
 
             if (chosenGoal == Goal.AUDIENCE) {
-                correctGroup = id >= 34 && id <= 37;
+                correctGroup = id >= 35 && id <= 36;
             } else {
-                correctGroup = id >= 30 && id <= 33;
+                correctGroup = id >= 31 && id <= 32;
             }
 
         } else {
 
             if (chosenGoal == Goal.AUDIENCE) {
-                correctGroup = id >= 38 && id <= 41;
+                correctGroup = id >= 39 && id <= 40;
             } else {
-                correctGroup = id >= 42 && id <= 45;
+                correctGroup = id >= 43 && id <= 44;
             }
         }
         return correctGroup;
@@ -366,7 +359,7 @@ public class CompetitionTeleOp extends BaseOpMode{
                 Math.sin(headingError),
                 Math.cos(headingError)
         );
-        double turn = AUTO_AIM_KP * headingError;
+        double turn = ODOMETRY_AIM_KP * headingError;
         turn = Math.max(-1, Math.min(1, turn));
 
         telemetry.addData("Target Heading", targetHeading);

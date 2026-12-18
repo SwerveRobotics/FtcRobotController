@@ -22,7 +22,15 @@ abstract public class BaseOpMode extends LinearOpMode {
     public static double TRANSFER_SPEED = 1200;
     public static double BALLS_TO_LAUNCH_TIME = 2000;
     public static double FOUR_BALLS_TIME = 10000;
-    double AUTO_AIM_KP = 0.4;
+
+    // Auto Aim PID constants
+    public static double ODOMETRY_AIM_KP = 0.4;
+
+    public static double LL_AIM_KP = 0.02;
+    public static double LL_AIM_KD = 0.001;
+    public static double LL_AIM_TOLERANCE = 1.5;
+    public static double LL_MAX_AIM_POWER = 0.30;
+
 
     double GATE_CLOSE_POS = 0.6;
     double GATE_OPEN_POS = 0.25;
