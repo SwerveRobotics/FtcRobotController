@@ -2,16 +2,14 @@ package org.firstinspires.ftc.teamcode;
 
 import static org.firstinspires.ftc.teamcode.Turret.VELOCITY_1;
 import static org.firstinspires.ftc.teamcode.Turret.VELOCITY_2;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+//import com.qualcomm.robotcore.hardware.DcMotor;
+//import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-
-import java.lang.Math;
 
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
@@ -34,11 +32,8 @@ import com.loonybot.sidekick.Sidekick;
 @TeleOp(name = "417 Teleop")
 public class CompetitionTeleOp extends BaseOpMode {
     //variables
-    ElapsedTime timer = new ElapsedTime();
-    boolean rampMoving = false;
+   // ElapsedTime timer = new ElapsedTime();
     boolean lastDpadUp = false;
-    double targetX;
-    double targetY;
     Pose targetPose;
     boolean fieldCentric = false;
     boolean sotm = true;
@@ -46,15 +41,12 @@ public class CompetitionTeleOp extends BaseOpMode {
     double lateral;
     double turn;
     double fieldCentricCorrectionFactor = 0;
-    private boolean turning = false;
     private double targetHeading = 0;
     private DrivePowers fcPowers;
-    private double turretRelative;
     boolean turretOn = true;
     boolean turretForward = true;
     boolean lastLeftBumper = false;
     //-------------------------------
-    public static double LIMELIGHT_TX_GAIN = 1.0; //not really used
     public static double LL_KP = 0.1;
     public static double LL_MAX_OFFSET_DEG = 15;
 
@@ -69,19 +61,16 @@ private boolean tLLActive = false;
     private int tTag1, tTag2;
     private boolean tBothTags;
     private double tTargetAngle, tServoPos, tXVel, tYVel;
-    //public static double LIMELIGHT_TX_GAIN = 1.0;
-    //private AutoAim autoAim;
+
     @Override
     public void runOpMode() throws InterruptedException {
-        //where everything gets initialized
+        //------------where everything gets initialized------
         follower = Constants.create(hardwareMap);
         initializeHardware();
-        //Auto Aim
-        //variable that contains the value which the robot heading will turn
-
         limelight.start();
         //driver press st art on DS
         waitForStart();
+        //-----telemetry setup-----------
         TextMenu menu = new TextMenu();
         MenuInput menuInput = new MenuInput(MenuInput.InputType.CONTROLLER);
         menu.add(new MenuHeader("Telemetry Setup"))
@@ -89,9 +78,8 @@ private boolean tLLActive = false;
                 .add()
                 .add("finishButton", new MenuFinishedButton());
         while (!menu.isCompleted() && !isStopRequested()) {
-            // get x, y (stick) and select (A) input from controller
-            // this is x, y (wasd) and select (enter) on the keyboard
-            menuInput.update(gamepad1.left_stick_x, -gamepad1.left_stick_y, gamepad1.a);
+            // get x, y (stick) and select (A) input from controller 2
+            menuInput.update(gamepad2.left_stick_x, -gamepad2.left_stick_y, gamepad2.a);
             menu.updateWithInput(menuInput);
 
             // display the updated menu
@@ -102,25 +90,35 @@ private boolean tLLActive = false;
         }
         speed = menu.getResult(SpeedMode.class, "SpeedMode");
         switch (speed) {
-            case COMP:       telemetryPeriod = 25; break;
-            case DEBUG:      telemetryPeriod = 15; break;
-            case PID_TUNING: telemetryPeriod = 15; break;
+            case COMP:
+                telemetryPeriod = 25;
+                break;
+            case DEBUG:
+                telemetryPeriod = 15;
+                break;
+            case PID_TUNING:
+                telemetryPeriod = 15;
+                break;
         }
+        //-------------robot setup------------------------
+
         turret.faceForward();
 
-
-        //TODO: commented out RED_LIST
         follower.setPose(PoseStorage.endPose);
         chosenAlliance = PoseStorage.chosenAlliance;
+
         flowerRamp.setPosition(RAMP_UP);
+
+
         targetPose = Pose.zero();
-        //Set<List> ignoredTags = Set.of(RED_LIST);
         Set<List<Integer>> ignoredTags = Collections.emptySet();
         if (chosenAlliance == Alliance.BLUE) {
             ignoredTags = Set.of(RED_LIST);
         } else if (chosenAlliance == Alliance.RED) {
             ignoredTags = Set.of(BLUE_LIST);
         }
+
+
 
         while (opModeIsActive()) {
             if (follower.pose().y() > 72) {
@@ -238,8 +236,6 @@ private boolean tLLActive = false;
 
 
             //LAUNCH AND INTAKE CONTROLS
-
-            //when left stick is pushed up set velocity
             if (gamepad1.b) {
                 sotm = true;
             } else {
@@ -250,8 +246,6 @@ private boolean tLLActive = false;
                 transferMotor.setPower(TRANSFER_SPEED);
                 gate.setPosition(GATE_OPEN);
 
-
-                //put the velocity back to normal
 
 
             } else if (gamepad2.left_stick_y > 0.05) {
@@ -274,8 +268,10 @@ private boolean tLLActive = false;
 
             if (gamepad2.rightTriggerWasPressed()) {
                 turret.setVelocity(turret.VELOCITY_1, turret.VELOCITY_2);
+
             } else if (gamepad2.left_trigger_pressed) {
                 turret.setVelocity(0, 0);
+
             }
 
             if (gamepad2.dpad_left && turretOn) {
@@ -312,8 +308,10 @@ private boolean tLLActive = false;
                 flowerRamp.setPosition(RAMP_DOWN);
             }
 
+
             if (gamepad2.dpad_up && !lastDpadUp) {
                 flowerRamp.setPosition(RAMP_UP);
+
             }
 
             lastDpadUp = gamepad2.dpad_up;
@@ -321,12 +319,9 @@ private boolean tLLActive = false;
                 if (chosenAlliance.equals(Alliance.RED)) {
                     follower.setPose(new Pose(144 - 36, 72, Math.toRadians(0)));
                 } else {
-                    follower.setPose(new Pose(36, 72, Math.toRadians(180)));
+                    follower.setPose(new Pose(36, 72, Math.toRadians(0)));//TODO
                 }
             }
-
-
-            double headingError = targetHeading - follower.pose().heading();
 
 
             forward = -gamepad1.left_stick_y * doSLOWMODE();
@@ -339,15 +334,11 @@ private boolean tLLActive = false;
             if (!fieldCentric) {
                 follower.manual(forward, lateral, turn);
             } else { //do math to make robot drive correctly
-//                double t = Math.toRadians(follower.pose().heading() + fieldCentricCorrectionFactor);
-//                follower.manual(forward * Math.cos(t) - lateral * Math.sin(t),
-//                        forward * Math.sin(t) + lateral* Math.cos(t),
-//                        turn);
                 fcPowers = ManualDrive.fieldCentric(forward, lateral, turn, follower.pose().heading(), fieldCentricCorrectionFactor);
                 follower.manual(fcPowers);
             }
 
-
+            //-----------update telemetry---------
             follower.update();
             if (speed == SpeedMode.PID_TUNING) {
                 turret.updateLauncherPidf(); // applies Dashboard edits to the motors
@@ -375,8 +366,8 @@ private boolean tLLActive = false;
                 telemetry.addData("X", follower.pose().x());
                 telemetry.addData("Y", follower.pose().y());
                 telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
-                telemetry.addData("launch1speed", launchMotor1.getVelocity());
-                telemetry.addData("launch2speed", launchMotor2.getVelocity());
+//                telemetry.addData("launch1speed", launchMotor1.getVelocity());
+//                telemetry.addData("launch2speed", launchMotor2.getVelocity());
                 break;
 
             case DEBUG:
@@ -399,6 +390,9 @@ private boolean tLLActive = false;
                 break;
 
             case PID_TUNING:
+                telemetry.addData("launch1speed", launchMotor1.getVelocity());
+                telemetry.addData("launch2speed", launchMotor2.getVelocity());
+
                 telemetry.addData("Target 1 (commanded)", Turret.targetVel1);
                 telemetry.addData("Actual 1", launchMotor1.getVelocity());
 
@@ -413,11 +407,6 @@ private boolean tLLActive = false;
                     "P: %.2f I: %.2f D: %.2f F: %.2f",
                         Turret.KP_2, Turret.KI_2, Turret.KD_2, Turret.KF_2);
 
-//
-//                PIDFCoefficients a1 = launchMotor1.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
-//                PIDFCoefficients a2 = launchMotor2.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
-//                telemetry.addData("Applied PIDF 1", "%.2f %.2f %.2f %.2f", a1.p, a1.i, a1.d, a1.f);
-//                telemetry.addData("Applied PIDF 2", "%.2f %.2f %.2f %.2f", a2.p, a2.i, a2.d, a2.f);
 
                 telemetry.addData("At speed", turret.isFast());
                 break;
