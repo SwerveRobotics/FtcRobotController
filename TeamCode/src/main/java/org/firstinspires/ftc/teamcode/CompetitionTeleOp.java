@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode;
 
 import static org.firstinspires.ftc.teamcode.Turret.VELOCITY_1;
 import static org.firstinspires.ftc.teamcode.Turret.VELOCITY_2;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
@@ -27,7 +29,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-
+import com.loonybot.sidekick.Sidekick;
 @Config
 @TeleOp(name = "417 Teleop")
 public class CompetitionTeleOp extends BaseOpMode {
@@ -51,7 +53,7 @@ public class CompetitionTeleOp extends BaseOpMode {
     boolean turretOn = true;
     boolean turretForward = true;
     boolean lastLeftBumper = false;
-//-------------------------------
+    //-------------------------------
     public static double LIMELIGHT_TX_GAIN = 1.0; //not really used
     public static double LL_KP = 0.1;
     public static double LL_MAX_OFFSET_DEG = 15;
@@ -60,7 +62,13 @@ public class CompetitionTeleOp extends BaseOpMode {
     private double lastLLTimestamp = -1;
     private int autoShootPeriod;
 
-
+//-----------------------
+// values the loop saves for printModeTelemetry()
+private boolean tLLActive = false;
+    private double tCenterTX = Double.NaN;
+    private int tTag1, tTag2;
+    private boolean tBothTags;
+    private double tTargetAngle, tServoPos, tXVel, tYVel;
     //public static double LIMELIGHT_TX_GAIN = 1.0;
     //private AutoAim autoAim;
     @Override
@@ -71,14 +79,12 @@ public class CompetitionTeleOp extends BaseOpMode {
         //Auto Aim
         //variable that contains the value which the robot heading will turn
 
-        //limelight.pipelineSwitch(0);
         limelight.start();
-        //autoAim = new AutoAim();
         //driver press st art on DS
         waitForStart();
         TextMenu menu = new TextMenu();
         MenuInput menuInput = new MenuInput(MenuInput.InputType.CONTROLLER);
-        menu.add(new MenuHeader("Auto Setup"))
+        menu.add(new MenuHeader("Telemetry Setup"))
                 .add("SpeedMode", SpeedMode.class)
                 .add()
                 .add("finishButton", new MenuFinishedButton());
@@ -94,11 +100,11 @@ public class CompetitionTeleOp extends BaseOpMode {
             }
             telemetry.update();
         }
-        speed = menu.getResult(SpeedMode.class, "OperatingMode");
-        if (speed.equals(SpeedMode.COMP)) {
-            telemetryPeriod = 25;
-        } else {
-            telemetryPeriod = 15;
+        speed = menu.getResult(SpeedMode.class, "SpeedMode");
+        switch (speed) {
+            case COMP:       telemetryPeriod = 25; break;
+            case DEBUG:      telemetryPeriod = 15; break;
+            case PID_TUNING: telemetryPeriod = 15; break;
         }
         turret.faceForward();
 
@@ -187,7 +193,7 @@ public class CompetitionTeleOp extends BaseOpMode {
                     limelightOffset = Math.max(-LL_MAX_OFFSET_DEG,
                             Math.min(LL_MAX_OFFSET_DEG, limelightOffset));
 
-                    telemetry.addData("Center TX", centerTX);
+                    tCenterTX = centerTX;
                 }
 
                 double targetAngle = roughAim + limelightOffset;
@@ -201,12 +207,12 @@ public class CompetitionTeleOp extends BaseOpMode {
                 if (turretOn) {
                     turret.servoPosition(turretServoPosition);
                 }
-                telemetry.addData("LL offset", limelightOffset);
-
-//                telemetry.addData("Target Tags", tag1 + ", " + tag2);
-//                telemetry.addData("Both Tags Detected", bothTagsDetected);
-//                telemetry.addData("Target Angle", targetAngle);
-//                telemetry.addData("Servo Position", turretServoPosition);
+                tLLActive = true;
+                tTag1 = tag1;
+                tTag2 = tag2;
+                tBothTags = bothTagsDetected;
+                tTargetAngle = targetAngle;
+                tServoPos = turretServoPosition;
 
             } else {
                 double robotx = follower.pose().x();
@@ -214,8 +220,9 @@ public class CompetitionTeleOp extends BaseOpMode {
                 Velocity velocity = follower.velocity();
                 double xVelocity = velocity.vx;
                 double yVelocity = velocity.vy;
-                telemetry.addData("xv", xVelocity);
-                telemetry.addData("yv", yVelocity);
+                tLLActive = false;
+                tXVel = xVelocity;
+                tYVel = yVelocity;
                 if (sotm) {
                     robotx += (xVelocity * sotmConstant);
                     roboty += (yVelocity * sotmConstant);
@@ -342,13 +349,11 @@ public class CompetitionTeleOp extends BaseOpMode {
 
 
             follower.update();
+            if (speed == SpeedMode.PID_TUNING) {
+                turret.updateLauncherPidf(); // applies Dashboard edits to the motors
+            }
             if (loops % telemetryPeriod == 0) {
-                printTelemetry();
-                //add telemetry on driver station X, Y, Heading follower.pose.getheading .getY  .getX
-                telemetry.addData("Field-centric drive: ", fieldCentric);
-                telemetry.addData("FC correction angle: ", fieldCentricCorrectionFactor);
-                telemetry.addData("Sotm is active", sotm);
-                telemetry.addData("Auto Turret", turretOn);
+                printModeTelemetry();
                 telemetry.update();
             }
             loops++;
@@ -360,6 +365,62 @@ public class CompetitionTeleOp extends BaseOpMode {
             return ((-gamepad1.right_trigger + 1) / 2) + 0.5;
         } else {
             return 1;
+        }
+    }
+    private void printModeTelemetry() {
+        switch (speed) {
+            case COMP:
+                telemetry.addData("Sotm is active", sotm);
+                telemetry.addData("Auto Turret", turretOn);
+                telemetry.addData("X", follower.pose().x());
+                telemetry.addData("Y", follower.pose().y());
+                telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
+                telemetry.addData("launch1speed", launchMotor1.getVelocity());
+                telemetry.addData("launch2speed", launchMotor2.getVelocity());
+                break;
+
+            case DEBUG:
+                printTelemetry(); // X, Y, Heading, turret position, launch speeds, encoder voltage
+                telemetry.addData("Field-centric drive: ", fieldCentric);
+                telemetry.addData("FC correction angle: ", fieldCentricCorrectionFactor);
+                telemetry.addData("Sotm is active", sotm);
+                telemetry.addData("Auto Turret", turretOn);
+                if (tLLActive) {
+                    telemetry.addData("LL offset", limelightOffset);
+                    telemetry.addData("Center TX", tCenterTX);
+                    telemetry.addData("Target Tags", tTag1 + ", " + tTag2);
+                    telemetry.addData("Both Tags Detected", tBothTags);
+                    telemetry.addData("Target Angle", tTargetAngle);
+                    telemetry.addData("Servo Position", tServoPos);
+                } else {
+                    telemetry.addData("xv", tXVel);
+                    telemetry.addData("yv", tYVel);
+                }
+                break;
+
+            case PID_TUNING:
+                telemetry.addData("Target 1 (commanded)", Turret.targetVel1);
+                telemetry.addData("Actual 1", launchMotor1.getVelocity());
+
+                telemetry.addData("Target 2 (commanded)", Turret.targetVel2);
+                telemetry.addData("Actual 2", launchMotor2.getVelocity());
+
+                telemetry.addData("Launcher 1 PIDF",
+                        "P: %.2f  I: %.2f  D: %.2f  F: %.2f",
+                        Turret.KP_1, Turret.KI_1, Turret.KD_1, Turret.KF_1);
+
+                telemetry.addData("Launcher 2 PIDF",
+                    "P: %.2f I: %.2f D: %.2f F: %.2f",
+                        Turret.KP_2, Turret.KI_2, Turret.KD_2, Turret.KF_2);
+
+//
+//                PIDFCoefficients a1 = launchMotor1.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+//                PIDFCoefficients a2 = launchMotor2.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+//                telemetry.addData("Applied PIDF 1", "%.2f %.2f %.2f %.2f", a1.p, a1.i, a1.d, a1.f);
+//                telemetry.addData("Applied PIDF 2", "%.2f %.2f %.2f %.2f", a2.p, a2.i, a2.d, a2.f);
+
+                telemetry.addData("At speed", turret.isFast());
+                break;
         }
     }
 }

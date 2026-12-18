@@ -19,14 +19,13 @@ public class Turret {
     protected double TURRET_MAX_SPEED_DEG_PER_SEC;
     protected Servo turretServo2;
     protected AnalogInput servoEncoder;
-    public double SERVO_POSITION_FORWARD = 0.44;
-    public double SERVO_POSITION_BACKWARD = 1;
+    public static double SERVO_POSITION_FORWARD = 0.44;
+    public static double SERVO_POSITION_BACKWARD = 1;
     private double TURRET_LEFT_VOLTAGE = 3.03;
     private double TURRET_RIGHT_VOLTAGE = 0.242;
     public double LEFT_END_DEGREES = -135;
     public double RIGHT_END_DEGREES = 180;
-    public static double VELOCITY_1 = 1095;
-    public static double VELOCITY_2 = 995;
+
     public static double targetVel1;
     public static double targetVel2;
     public double TURRET_LEFT_END = 0.0;
@@ -37,14 +36,17 @@ public class Turret {
     private boolean turretAtLimit = false;
     private final ElapsedTime turretTimer = new ElapsedTime();
 
-    public static double KP_1 = 100;
-    public static double KI_1 = 6;
-    public static double KD_1 = 2;
-    public static double KF_1 = 15;
-    public static double KP_2 = 100;
-    public static double KI_2 = 6;
-    public static double KD_2 = 2;
-    public static double KF_2 = 15;
+    public static double KD_1 = 0;
+    public static double KD_2 = 0;
+    public static double KF_1 = 13.3;
+    public static double KF_2 = 16;
+    public static double KI_1 = 0.01;
+    public static double KI_2 = 0.01;
+    public static double KP_1 = 17;
+    public static double KP_2 = 190;
+    public static double VELOCITY_1 = 1150;
+    public static double VELOCITY_2 = 950;
+
 
     public Turret(HardwareMap hardwareMap){
         servoEncoder = hardwareMap.get(AnalogInput.class, "servo2");
