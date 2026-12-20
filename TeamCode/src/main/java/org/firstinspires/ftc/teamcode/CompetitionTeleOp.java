@@ -2,14 +2,14 @@ package org.firstinspires.ftc.teamcode;
 
 import static org.firstinspires.ftc.teamcode.Turret.VELOCITY_1;
 import static org.firstinspires.ftc.teamcode.Turret.VELOCITY_2;
-//import com.qualcomm.robotcore.hardware.DcMotor;
-//import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
+import java.lang.Math;
 
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
@@ -271,7 +271,6 @@ private boolean tLLActive = false;
 
             } else if (gamepad2.left_trigger_pressed) {
                 turret.setVelocity(0, 0);
-
             }
 
             if (gamepad2.dpad_left && turretOn) {
@@ -311,7 +310,6 @@ private boolean tLLActive = false;
 
             if (gamepad2.dpad_up && !lastDpadUp) {
                 flowerRamp.setPosition(RAMP_UP);
-
             }
 
             lastDpadUp = gamepad2.dpad_up;
