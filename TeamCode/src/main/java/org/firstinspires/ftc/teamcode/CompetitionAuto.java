@@ -60,12 +60,12 @@ public class CompetitionAuto extends BaseOpMode{
 
     // POINTS for AR LAUNCH AND PARK -- attempt 2
     // start point = launchAndParkStart_2
-    private final Pose try2FI1BeforeLower = poseFactory.of(120, 94.2399, 0);
+    private final Pose try2FI1BeforeLower = poseFactory.of(120, 94, 0);
     private final Pose try2FI1BeforeLowerControl = poseFactory.of(77.372, 36.9361, 0);
     private final Pose try2FI1BeforeLowerControl2 = poseFactory.of(118.8295, 10.2408, 0);
-    private final Pose try2FI1 = poseFactory.of(120.7584, 93.0221, -91.3348);
+    private final Pose try2FI1 = poseFactory.of(127, 94, 0);
 
-    private final Pose try2Launch1Part1BeforeRaise = poseFactory.of(116, 93.3177, 0);
+    private final Pose try2Launch1Part1BeforeRaise = poseFactory.of(116, 94, 0);
     private final Pose try2Launch1Part1 = poseFactory.of(111.7864, 19.7061, 90);
     private final Pose try2Launch1Part1Control = poseFactory.of(105.8706, 98.188, 0);
     private final Pose try2Launch1Part2 = poseFactory.of(82.3794, 7.8204, 90);
@@ -119,62 +119,62 @@ public class CompetitionAuto extends BaseOpMode{
         );
     }
 //     TODO: this is working path
-    public Command aRlaunchAndPark() {
-        return sequential(
-                launchFourBalls(),
-                runIntakeAtPower(1.0),
-                runTransferAtPower(0.5),
-//                follow(follower, flower1Intake()),
-//                lowerFI(),
-//                follow(follower, forwardIntoFlower1()),
-//                wiggleFI(),
-//                lowerFI(),
-//                wiggleFI(),
-//                lowerFI(),
-//                wiggleFI(),
-//                lowerFI(),
-//                follow(follower, backUpFromFlower1()),
-//                raiseFI(),
-//                follow(follower, toSecondLaunchPos()),
+//    public Command aRlaunchAndPark() {
+//        return sequential(
 //                launchFourBalls(),
-                follow(follower, launchAndPark())
-        );
-    }
+//                runIntakeAtPower(1.0),
+//                runTransferAtPower(0.5),
+////                follow(follower, flower1Intake()),
+////                lowerFI(),
+////                follow(follower, forwardIntoFlower1()),
+////                wiggleFI(),
+////                lowerFI(),
+////                wiggleFI(),
+////                lowerFI(),
+////                wiggleFI(),
+////                lowerFI(),
+////                follow(follower, backUpFromFlower1()),
+////                raiseFI(),
+////                follow(follower, toSecondLaunchPos()),
+////                launchFourBalls(),
+//                follow(follower, launchAndPark())
+//        );
+//    }
 
     //TODO: this is to replace above path but needs to be tested, will likely run over 30 secs
-//    public Command aRlaunchAndPark() {
-//            return sequential(
-//                    launchFourBalls(),
-//                    follow(follower, garden()),
-//                    follow(follower, toLaunchPosAfterGarden()),
-//                    launchFourBalls(),
-//                    follow(follower, toFI1BeforeLower()),
+    public Command aRlaunchAndPark() {
+            return sequential(
+                    launchFourBalls(),
+                    follow(follower, garden()),
+                    follow(follower, toLaunchPosAfterGarden()),
+                    launchFourBalls(),
+                    follow(follower, toFI1BeforeLower()),
+                    runIntakeAtPower(1.0),
+                    runTransferAtPower(0.5),
+                    lowerFI(),
+                    follow(follower, toFI1AfterLower()),
+                    wiggleFI(),
+                    follow(follower, backUpFromFIBeforeRaise()),
+                    raiseFI(),
+                    follow(follower, toLaunchPos()),
+                    launchFourBalls(),
+
+
+//                    follow(follower, forwardFromLaunchPos()),
+//                    follow(follower, sideFromLaunchPos()),
 //                    runIntakeAtPower(1.0),
 //                    runTransferAtPower(0.5),
 //                    lowerFI(),
-//                    follow(follower, toFI1AfterLower()),
+//                    follow(follower, toFI2()),
 //                    wiggleFI(),
-//                    follow(follower, backUpFromFIBeforeRaise()),
+//                    follow(follower, backFromFI2()),
 //                    raiseFI(),
-//                    follow(follower, toLaunchPos()),
+//                    follow(follower, sideFromFI2()),
+//                    follow(follower, toLaunchPosSecondTime()),
 //                    launchFourBalls(),
-//
-//
-////                    follow(follower, forwardFromLaunchPos()),
-////                    follow(follower, sideFromLaunchPos()),
-////                    runIntakeAtPower(1.0),
-////                    runTransferAtPower(0.5),
-////                    lowerFI(),
-////                    follow(follower, toFI2()),
-////                    wiggleFI(),
-////                    follow(follower, backFromFI2()),
-////                    raiseFI(),
-////                    follow(follower, sideFromFI2()),
-////                    follow(follower, toLaunchPosSecondTime()),
-////                    launchFourBalls(),
-//                    follow(follower, park())
-//            );
-//        }
+                    follow(follower, park())
+            );
+        }
 
     public Command aRHDlaunchAndPark() {
         return sequential(
@@ -385,7 +385,7 @@ public class CompetitionAuto extends BaseOpMode{
     }
     //then lower FI
     public Path toFI1AfterLower() {
-        return line(try2FI1BeforeLower, try2FI1).tangent();//.with(Constants.foresightConfig.maxPathSpeed.at(0.3));
+        return line(try2FI1BeforeLower, try2FI1).constant(try2FI1);//.with(Constants.foresightConfig.maxPathSpeed.at(0.3));
     }
     //then wiggle FI
     public Path backUpFromFIBeforeRaise() {
@@ -402,7 +402,7 @@ public class CompetitionAuto extends BaseOpMode{
         Path secondLine = curve(try2Launch1Part1, try2Launch1Part2Control, try2Launch1Part2).linear(try2Launch1Part1, try2Launch1Part2);
         return path(firstLine, secondLine);
     }
-    //then launch4balls
+    //then launch 4 balls
     public Path forwardFromLaunchPos() {
         return line(try2Launch1Part2, try2FI2Forward).constant(try2FI2Forward);
     }
@@ -426,7 +426,7 @@ public class CompetitionAuto extends BaseOpMode{
     }
     //then launch four balls
     public Path park() {
-        return curve(try2Launch2Pos, try2ParkPos, try2ParkPosControl).tangent();
+        return curve(try2Launch1Part1, try2ParkPosControl, try2ParkPos).tangent();
     }
 
 
