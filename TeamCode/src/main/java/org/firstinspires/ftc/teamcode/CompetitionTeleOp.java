@@ -36,9 +36,9 @@ public class CompetitionTeleOp extends BaseOpMode{
 
         //limelight initalize - need to create pipeline zero
         follower = Constants.create(hardwareMap);
-        limelight.pipelineSwitch(0);
-        limelight.setPollRateHz(100);
-        limelight.start();
+//        limelight.pipelineSwitch(0);
+//        limelight.setPollRateHz(100);
+//        limelight.start();
 
         follower.setPose(new Pose(
                 autoEndX,
@@ -171,9 +171,10 @@ public class CompetitionTeleOp extends BaseOpMode{
                 }
 
                 if (gamepad1.a) {
-                    LLResult result = limelight.getLatestResult();
-                    turn = visionAim(currPose, result);
-                    telemetry.addData("Aim Mode", "VISION");
+//                    LLResult result = limelight.getLatestResult();
+//                    turn = visionAim(currPose, result);
+//                    telemetry.addData("Aim Mode", "VISION");
+                    telemetry.addData("Limelight code is currently ", "commented");
 
 //                    if (result != null && result.isValid() && findTag(result, targetId) != null) {
 //                        turn = visionAim(currPose, result);
