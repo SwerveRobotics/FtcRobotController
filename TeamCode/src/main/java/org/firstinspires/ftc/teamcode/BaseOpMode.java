@@ -6,6 +6,7 @@ import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -90,7 +91,7 @@ abstract public class BaseOpMode extends LinearOpMode {
     protected DcMotorEx BLMotor;
     protected DcMotorEx BRMotor;
     protected Limelight3A limelight;
-
+    protected DigitalChannel microswitch;
     protected IMU imu;
 
     public void initializeHardware() {
@@ -106,7 +107,7 @@ abstract public class BaseOpMode extends LinearOpMode {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         gateServo = hardwareMap.get(Servo.class, "gateServo");
 
-
+        microswitch = hardwareMap.get(DigitalChannel.class, "microswitch");
 
         FLMotor = hardwareMap.get(DcMotorEx.class, "FrontLeft");
         FRMotor = hardwareMap.get(DcMotorEx.class, "FrontRight");
@@ -146,6 +147,8 @@ abstract public class BaseOpMode extends LinearOpMode {
         FRMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         BLMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         BRMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        microswitch.setMode(DigitalChannel.Mode.INPUT);
 
 
         // Set PID coefficients for flywheel

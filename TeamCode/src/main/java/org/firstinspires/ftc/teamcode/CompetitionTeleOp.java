@@ -23,6 +23,10 @@ public class CompetitionTeleOp extends BaseOpMode{
     private double previousError = 0;
     private long previousTime = 0;
 
+    boolean msWasPressed;
+    boolean msIsPressed;
+    int ballCounter = 0;
+
     @Override
     public void runOpMode() throws InterruptedException {
         initializeHardware();
@@ -93,6 +97,7 @@ public class CompetitionTeleOp extends BaseOpMode{
             if (gamepad2.xWasPressed()) {
                 transferWheelMot.setVelocity(TRANSFER_SPEED);
                 gatePos = GATE_OPEN_POS;
+                ballCounter = 0;
             }
 
             if (gamepad2.yWasPressed()) {
@@ -116,6 +121,15 @@ public class CompetitionTeleOp extends BaseOpMode{
                 upperFlywheelMot.setVelocity(WHEEL_STOP_SPEED);
                 gatePos = GATE_CLOSE_POS;
             }
+
+            // microswitch state is false = pressed, true = unpressed
+            msIsPressed = !microswitch.getState();
+            if (msIsPressed && !msWasPressed && intakeMot.getPower() > 0.0) {
+                ballCounter++;
+            }
+            msWasPressed = msIsPressed;
+            telemetry.addData("ball counter = ", ballCounter);
+            telemetry.addData("switch pressed", msIsPressed);
 
             if(gamepad1.leftBumperWasPressed()){
                 Pose dynamicControl1;
