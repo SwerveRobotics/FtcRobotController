@@ -121,11 +121,6 @@ public class CompetitionTeleOp extends BaseOpMode {
 
 
         while (opModeIsActive()) {
-            if (follower.pose().y() > 72) {
-                upCell = UpCell.AUDIENCE;
-            } else {
-                upCell = UpCell.SCORING_TABLE;
-            }
             LLResult result = limelight.getLatestResult();
             if (result != null && result.isValid() && !sotm) {
 
@@ -141,18 +136,20 @@ public class CompetitionTeleOp extends BaseOpMode {
                 int tag1;
                 int tag2;
 
-                if (chosenAlliance == Alliance.RED) {
-                    if (follower.pose().y() < 72) {
+                if (follower.pose().y() < 72) {
+                    upCell = UpCell.SCORING_TABLE;
+                    if (chosenAlliance == Alliance.RED) {
                         tag1 = 35;
                         tag2 = 36;
                     } else {
-                        tag1 = 32;
-                        tag2 = 31;
-                    }
-                } else {
-                    if (follower.pose().y() < 72) {
                         tag1 = 39;
                         tag2 = 40;
+                    }
+                } else {
+                    upCell = UpCell.AUDIENCE;
+                    if (chosenAlliance == Alliance.RED) {
+                        tag1 = 32;
+                        tag2 = 31;
                     } else {
                         tag1 = 44;
                         tag2 = 43;

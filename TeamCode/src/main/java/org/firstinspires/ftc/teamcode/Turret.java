@@ -153,8 +153,8 @@ public class Turret {
 //        turretTimer.reset(); //for time
     }
     public void servoPosition(double position) {
-        turretServo.setPosition(position);
-        turretServo2.setPosition(position);
+//        turretServo.setPosition(position);
+//        turretServo2.setPosition(position);
     }
     private double lastKP = Double.NaN, lastKI = Double.NaN, lastKD = Double.NaN, lastKF = Double.NaN;
 
