@@ -54,9 +54,9 @@ public class CompetitionTeleOp extends BaseOpMode {
     private double lastLLTimestamp = -1;
     private int autoShootPeriod;
 
-//-----------------------
-// values the loop saves for printModeTelemetry()
-private boolean tLLActive = false;
+    //-----------------------
+    // values the loop saves for printModeTelemetry()
+    private boolean tLLActive = false;
     private double tCenterTX = Double.NaN;
     private int tTag1, tTag2;
     private boolean tBothTags;
@@ -194,8 +194,8 @@ private boolean tLLActive = false;
                     tCenterTX = centerTX;
                 }
 
-                double targetAngle = roughAim + limelightOffset;
-
+                //double targetAngle = roughAim + limelightOffset;
+                double targetAngle =0;
                 // Convert angle to servo position
                 double turretServoPosition = getTurretServoPosition(
                         targetAngle,

@@ -35,18 +35,20 @@ public class Turret {
     private double turretTargetDeg = 180;
     private boolean turretAtLimit = false;
     private final ElapsedTime turretTimer = new ElapsedTime();
-
     public static double KD_1 = 0;
     public static double KD_2 = 0;
-    public static double KF_1 = 14;
-    public static double KF_2 = 15;
+    public static double KF_1 = 13.1;
+    public static double KF_2 = 13.6;
     public static double KI_1 = 0;
     public static double KI_2 = 0;
-    public static double KP_1 = 180;
-    public static double KP_2 = 190;
+    public static double KP_1 = 128;
+    public static double KP_2 = 150;
 
-    public static double VELOCITY_1 = 1150;
-    public static double VELOCITY_2 = 950;
+    public static double VELOCITY_1 = 825;
+    public static double VELOCITY_2 = 1225;
+
+
+
 
 
 
