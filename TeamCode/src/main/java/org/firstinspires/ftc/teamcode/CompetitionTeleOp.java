@@ -69,7 +69,7 @@ public class CompetitionTeleOp extends BaseOpMode {
         initializeHardware();
         limelight.start();
         //driver press st art on DS
-        waitForStart();
+        waitForStart(); 
         //-----telemetry setup-----------
         TextMenu menu = new TextMenu();
         MenuInput menuInput = new MenuInput(MenuInput.InputType.CONTROLLER);
@@ -118,24 +118,18 @@ public class CompetitionTeleOp extends BaseOpMode {
             ignoredTags = Set.of(BLUE_LIST);
         }
 
+        
 
-
+        LLResult result = limelight.getLatestResult();
         while (opModeIsActive()) {
-            LLResult result = limelight.getLatestResult();
+            
             if (result != null && result.isValid() && !sotm) {
-
-                // Normal odometry-based rough aiming
-                double roughAim = getRoughAim(
-                        follower.pose().x(),
-                        follower.pose().y()
-                );
-
-                //double targetAngle = roughAim;
-
-                // Select the two inner AprilTags
+            
+                double roughAim = getRoughAim(follower.pose().x(), follower.pose().y());
+            
                 int tag1;
                 int tag2;
-
+            
                 if (follower.pose().y() < 72) {
                     upCell = UpCell.SCORING_TABLE;
                     if (chosenAlliance == Alliance.RED) {
@@ -155,81 +149,66 @@ public class CompetitionTeleOp extends BaseOpMode {
                         tag2 = 43;
                     }
                 }
-
-                double tx1 = Double.NaN;
-                double tx2 = Double.NaN;
-
-                List<FiducialResult> fiducials = result.getFiducialResults();
-
-                // Find both AprilTags
-                for (FiducialResult tag : fiducials) {
-
+            
+                // pick the biggest correct tag --------------------------
+                FiducialResult bestTag = null;
+                for (FiducialResult tag : result.getFiducialResults()) {
                     int id = tag.getFiducialId();
-
-                    if (id == tag1) {
-                        tx1 = tag.getTargetXDegrees();
+                    if (ignoredTags.contains(id)) {
+                        continue;
                     }
-
-                    if (id == tag2) {
-                        tx2 = tag.getTargetXDegrees();
+                    if (id == tag1 || id == tag2) {
+                        if (bestTag == null || tag.getTargetArea() > bestTag.getTargetArea()) {
+                            bestTag = tag;
+                        }
                     }
                 }
-
-                // Fine-tune using the midpoint between the tags
-                boolean bothTagsDetected =
-                        !Double.isNaN(tx1) && !Double.isNaN(tx2);
-
-                // Only update the correction on a NEW camera frame
-                if (bothTagsDetected && result.getTimestamp() != lastLLTimestamp) {
+            
+                // only update on a new camera frame
+                if (bestTag != null && result.getTimestamp() != lastLLTimestamp) {
                     lastLLTimestamp = result.getTimestamp();
-
-                    double centerTX = (tx1 + tx2) / 2.0;
-                    limelightOffset += centerTX * LL_KP;   // flip to -= if it runs away
+                    tCenterTX = bestTag.getTargetXDegrees();
+                    limelightOffset += tCenterTX * LL_KP; // flip to -= if it runs away
                     limelightOffset = Math.max(-LL_MAX_OFFSET_DEG,
                             Math.min(LL_MAX_OFFSET_DEG, limelightOffset));
-
-                    tCenterTX = centerTX;
                 }
-
-                //double targetAngle = roughAim + limelightOffset;
-                double targetAngle =0;
-                // Convert angle to servo position
+            
+                double targetAngle = roughAim + limelightOffset;
                 double turretServoPosition = getTurretServoPosition(
-                        targetAngle,
-                        Math.toDegrees(follower.pose().heading())
-                );
-
+                        targetAngle, Math.toDegrees(follower.pose().heading()));
+            
                 if (turretOn) {
                     turret.servoPosition(turretServoPosition);
                 }
+            
                 tLLActive = true;
                 tTag1 = tag1;
                 tTag2 = tag2;
-                tBothTags = bothTagsDetected;
+                tBothTags = bestTag != null; // now means "found a tag"
                 tTargetAngle = targetAngle;
                 tServoPos = turretServoPosition;
-
-            } else {
-                double robotx = follower.pose().x();
-                double roboty = follower.pose().y();
-                Velocity velocity = follower.velocity();
-                double xVelocity = velocity.vx;
-                double yVelocity = velocity.vy;
-                tLLActive = false;
-                tXVel = xVelocity;
-                tYVel = yVelocity;
-                if (sotm) {
-                    robotx += (xVelocity * sotmConstant);
-                    roboty += (yVelocity * sotmConstant);
+            
+                } else {
+                    double robotx = follower.pose().x();
+                    double roboty = follower.pose().y();
+                    Velocity velocity = follower.velocity();
+                    double xVelocity = velocity.vx;
+                    double yVelocity = velocity.vy;
+                    tLLActive = false;
+                    tXVel = xVelocity;
+                    tYVel = yVelocity;
+                    if (sotm) {
+                        robotx += (xVelocity * sotmConstant);
+                        roboty += (yVelocity * sotmConstant);
+                    }
+                    double turretServoPosition = getTurretServoPosition(
+                            getRoughAim(robotx, roboty),
+                            Math.toDegrees(follower.pose().heading())
+                    );
+                    if (turretOn) {
+                        turret.servoPosition(turretServoPosition);
+                    }
                 }
-                double turretServoPosition = getTurretServoPosition(
-                        getRoughAim(robotx, roboty),
-                        Math.toDegrees(follower.pose().heading())
-                );
-                if (turretOn) {
-                    turret.servoPosition(turretServoPosition);
-                }
-            }
 
 
             //LAUNCH AND INTAKE CONTROLS
