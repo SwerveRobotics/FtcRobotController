@@ -73,7 +73,7 @@ public class CompetitionTeleOp extends BaseOpMode {
         //-----telemetry setup-----------
         TextMenu menu = new TextMenu();
         MenuInput menuInput = new MenuInput(MenuInput.InputType.CONTROLLER);
-        menu.add(new MenuHeader("Telemetry Setup"))
+        menu.add(new MenuHeader("Telemetry Setup        d2"))
                 .add("SpeedMode", SpeedMode.class)
                 .add()
                 .add("finishButton", new MenuFinishedButton());
@@ -107,7 +107,7 @@ public class CompetitionTeleOp extends BaseOpMode {
         follower.setPose(PoseStorage.endPose);
         chosenAlliance = PoseStorage.chosenAlliance;
 
-        flowerRamp.setPosition(RAMP_UP);
+        //flowerRamp.setPosition(RAMP_UP);
 
 
         targetPose = Pose.zero();
@@ -300,14 +300,14 @@ public class CompetitionTeleOp extends BaseOpMode {
 
             // Flower intake up and down controls
 
-            if (gamepad2.dpad_down) {
-                flowerRamp.setPosition(RAMP_DOWN);
-            }
-
-
-            if (gamepad2.dpad_up && !lastDpadUp) {
-                flowerRamp.setPosition(RAMP_UP);
-            }
+//            if (gamepad2.dpad_down) {
+//                flowerRamp.setPosition(RAMP_DOWN);
+//            }
+//
+//
+//            if (gamepad2.dpad_up && !lastDpadUp) {
+//                flowerRamp.setPosition(RAMP_UP);
+//            }
 
             lastDpadUp = gamepad2.dpad_up;
             if (gamepad1.right_bumper) { //Reset odometry

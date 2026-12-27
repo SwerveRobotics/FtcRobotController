@@ -84,8 +84,8 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     public static double TRANSFER_INTAKE_SPEED = 0.5;
 
-    public static double GATE_OPEN = 0;
-    public static double GATE_CLOSED = 0.13;
+    public static double GATE_OPEN = 0.26;
+    public static double GATE_CLOSED = 0.38;
 
     public static double TRANSFER_SPEED = 1.0;//1
     public static double CONSTANTTHINGY = 290;
@@ -361,7 +361,7 @@ abstract public class BaseOpMode extends LinearOpMode {
         transferMotor = hardwareMap.get(DcMotorEx.class, "transfer");
 
         gate = hardwareMap.get(Servo.class, "gate");
-        flowerRamp = hardwareMap.get(Servo.class, "flowerRamp");
+        //flowerRamp = hardwareMap.get(Servo.class, "flowerRamp");
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
 
