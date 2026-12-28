@@ -470,17 +470,75 @@ public class CompetitionAuto extends BaseOpMode {
 //        point4Segment1Start = poseFactory.of(56.0542, 128.0638, 0);
 //        point4Segment1End = poseFactory.of(56.0542, 128.0638, 0);
 
-
-
         // point4Control1
-        shootPoses[6] = poseFactory.of(55.8442, 117, -90);      // point5
-        shootPoses[10] = poseFactory.of(48, 120, 90);//flower point
+        shootPoses[6] = poseFactory.of(55, 117, -90);      // point5 (Launch point)
+        shootPoses[10] = poseFactory.of(48, 120, 90);      //flower point
         shootPoses[11] = poseFactory.of(48, 125, 90);
         shootPoses[12] = poseFactory.of(48,117,90);
-        shootPoses[13] = poseFactory.of(55,117,-90);
+        shootPoses[14] = poseFactory.of(61.26,69.95,90);       // Point for going under the Hive
 
         shootPoses[7] = poseFactory.of(15.1157, 95.9429, -152.6605); // point6
 
+    }
+    public Command autoRoutineShootWithHiveScorableCheck() {
+        Command firstPart = sequential(
+                spinupLaunch(),
+                waitMs(1500),
+                follow(follower, Paths.line(points[0], points[1]).constant(points[1])),
+                shootBalls(4),
+                follow(follower, Paths.line(points[1], points[2]).tangent()),
+
+                intakeOn(),
+
+                follow(follower, Paths.line(points[2], points[3])
+                                .constant(points[3])
+                                .with(Constants.foresightConfig.maxPathSpeed.at(0.25)) //decides how much % of max speed
+                ),
+                follow(follower, Paths.line(points[3], points[2]).constant(points[2])),
+                follow(follower, Paths.line(points[2], points[1]).constant(points[1]))
+
+        );
+        // secondPartHiveStillScorable is for when IS_HIVE_SCORABLE is true and secondPartHiveNotScorable is for when IS_HIVE_SCORABLE is false
+        Command secondPartHiveStillScorable = sequential(
+                intakeOff(),
+                shootBalls(4),
+                follow(follower, Paths.line(points[1], points[14]).constant(points[14])),
+                follow(follower, Paths.line(points[14], points[6]).constant(90)),
+                follow(follower, Paths.line(points[6], points[10]).constant(points[10]))
+        );
+        Command secondPartHiveNotScorable = sequential(
+                follow(follower, Paths.line(points[1], points[14]).constant(points[14])),
+                follow(follower, Paths.line(points[14], points[6]).constant(points[6])),
+                intakeOff(),
+                shootBalls(4),
+                follow(follower, Paths.line(points[6], points[10]).constant(points[10]))
+                );
+        Command parkAtEnd = sequential(
+                flowerIntakeDown(),
+                waitMs(500),
+                intakeOn(),
+                follow(follower, Paths.line(points[10], points[11]).constant(points[11])),
+                waitMs(1000),
+                follow(follower, Paths.line(points[11], points[12]).constant(points[12])),
+                flowerIntakeUp(),
+                follow(follower, Paths.line(points[12], points[6]).constant(points[6])),  //go back to launch
+                intakeOff(),
+                shootBalls(4),
+
+
+                follow(follower, Paths.line(points[6], points[7]).constant(points[7])) //park
+
+        );
+
+        return sequential(
+                firstPart,
+                conditional(
+                        () -> IS_HIVE_SCORABLE(),  // Checks if Hive is scorable
+                        secondPartHiveStillScorable, // if IS_HIVE_SCORABLE returns true
+                        secondPartHiveNotScorable    // if IS_HIVE_SCORABLE returns false
+                ),
+                parkAtEnd
+        );
     }
 
     public Command autoRoutineShoot() {
@@ -520,14 +578,14 @@ public class CompetitionAuto extends BaseOpMode {
 //                waitMs(1000),
 //                follow(follower, Paths.line(points[11], points[12]).constant(points[12])),
 //
-//                follow(follower, Paths.line(points[12], points[13]).constant(points[13])),//go back to launch
+//                follow(follower, Paths.line(points[12], points[6]).constant(points[6])),//go back to launch
 ////                intakeOff(),
 ////                flowerIntakeUp(),
 //
 //                shootBalls(4),
 
 
-                follow(follower, Paths.line(points[13], points[7]).constant(points[7])) //park
+                follow(follower, Paths.line(points[6], points[7]).constant(points[7])) //park
 
         );
     }

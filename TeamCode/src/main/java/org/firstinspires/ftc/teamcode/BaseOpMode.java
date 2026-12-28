@@ -206,7 +206,7 @@ abstract public class BaseOpMode extends LinearOpMode {
 
     //---------------------------------------------------------------
     protected boolean IS_HIVE_SCORABLE() {
-        LLResult result = null;
+        LLResult result = limelight.getLatestResult();
         if (result != null && result.isValid()) {
             boolean foundScorableTarget = false;
             double targetErrorX = 0;
