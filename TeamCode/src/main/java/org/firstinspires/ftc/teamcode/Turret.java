@@ -23,8 +23,7 @@ public class Turret {
     public static double SERVO_POSITION_BACKWARD = 1;
     private double TURRET_LEFT_VOLTAGE = 3.03;
     private double TURRET_RIGHT_VOLTAGE = 0.242;
-    public double LEFT_END_DEGREES = -135;
-    public double RIGHT_END_DEGREES = 180;
+
 
     public static double targetVel1;
     public static double targetVel2;
